@@ -4,6 +4,8 @@ Saga is the memory of what an installation's models and programs did: the trace 
 
 It rests on `00-foundations.md` and on `30-huginn.md`. Decided with the owner on 2026-12-11; section 19 lists what the designer chose alone and the owner may change.
 
+The exact tables, the record on the queue, the algorithms, requests, answers and task cards are in `41-saga-build.md`. A builder reads both.
+
 ## 1. Goal and limits
 
 Saga does:
@@ -343,7 +345,7 @@ Listened to: the command `odin.cmd.saga.trace`; `odin.odin.setting.changed`; `od
 
 ## 18. Tasks
 
-All in the repository `saga`.
+All in the repository `saga`. Each task's full card is in `41-saga-build.md` section 12; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|
