@@ -4,11 +4,12 @@ The chart is not designed yet. It is written when the first services are ready t
 
 ## 1. For development
 
-`dev/compose.yaml` starts the outside systems a service needs on a developer's machine: three rqlite nodes in memory, the cache, the queue, the object store, the trace store, and a mail catcher. It deploys nothing and is never used for an installation.
+`dev/compose.yaml` starts the outside systems a service needs on a developer's machine: three rqlite nodes in memory, the key service, the cache, the queue, the object store, the trace store, and a mail catcher. It deploys nothing and is never used for an installation.
 
 | System | Address on the developer's machine |
 |---|---|
 | rqlite | `http://127.0.0.1:4001`, `:4011`, `:4021` |
+| Key service (OpenBao, development mode) | `http://127.0.0.1:8200` |
 | Cache | `127.0.0.1:6379` |
 | Queue (NATS) | `127.0.0.1:4222` |
 | Object store (S3) | `http://127.0.0.1:9000` |
@@ -25,8 +26,10 @@ Not exercised: the file was written and its syntax checked. No container was sta
 4. The leader's backup to the object store every minute, and the loading of the newest backup when all three nodes start empty.
 5. A job that runs each service's migrations before a new version starts, after taking a backup (`01-small-data.md`, section 2.2).
 6. Which machines the pods run on is set by values. The chart has no opinion; an installation with three machines should put the three rqlite nodes apart.
-7. Only what a service needs in order to start is in a Kubernetes Secret. Every other setting comes from Odin.
+7. Only what a service needs in order to start is set by the chart: the base address and the addresses of rqlite, the cache, the queue and the key service. Every other setting comes from Odin.
 8. No autoscaler in the chart. The number of copies is a value the installation's owner sets.
+9. The bundled key service (OpenBao): its data on a persistent volume, its automatic unseal from a secret the chart keeps, a daily copy of its data to the object store, and a service account and policy per service (`docs/spec/20-odin.md`, section 4). The installer may instead be pointed at the customer's own key service.
+10. An address inside the installation, never exposed by the entry, on which each front end serves its mail templates (`docs/spec/20-odin.md`, section 10.2).
 
 ## 3. Open
 

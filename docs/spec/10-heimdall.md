@@ -37,7 +37,7 @@ Prefixes at the entry:
 | Path prefix | Service |
 |---|---|
 | `/heimdall/.well-known/`, `/heimdall/authorize`, `/heimdall/token`, `/heimdall/userinfo`, `/heimdall/revoke`, `/heimdall/logout` | auth |
-| `/heimdall/v1/signin/`, `/heimdall/v1/register/`, `/heimdall/v1/password/`, `/heimdall/v1/me` | auth |
+| `/heimdall/v1/signin/`, `/heimdall/v1/register/`, `/heimdall/v1/password/`, `/heimdall/v1/me`, `/heimdall/v1/install/` | auth |
 | `/heimdall/v1/users`, `/heimdall/v1/groups`, `/heimdall/v1/members`, `/heimdall/v1/invites`, `/heimdall/v1/providers`, `/heimdall/v1/clients` | members |
 | `/heimdall/v1/keys` | keys |
 
@@ -89,7 +89,7 @@ A deleted user keeps the row with `status = deleted`, `email`, `email_norm` and 
 | `name` | TEXT | shown on the sign-in page |
 | `issuer` | TEXT | the issuer's address; fixed for the named kinds |
 | `client_id` | TEXT | |
-| `client_secret_sealed` | BLOB | sealed (`00-foundations.md` section 11) |
+| `client_secret_sealed` | BLOB | sealed with the key `odin-heimdall-secrets` (`20-odin.md` section 4) |
 | `scopes` | TEXT | space separated; default `openid email profile` |
 | `allowed_domains` | TEXT | a JSON list; empty means any |
 | `join_verified_email` | INTEGER | 1: an account at this provider joins the existing user with the same verified address |
@@ -135,7 +135,7 @@ A deleted user keeps the row with `status = deleted`, `email`, `email_norm` and 
 | `revoked_at` | INTEGER, null | |
 | `last_used_on` | TEXT, null | a date; written at most once a day |
 
-**`heimdall_signing_key`**: `id` (`sgk_...`, used as `kid`), `public_jwk`, `private_sealed`, `created_at`, `active_from`, `retired_at`.
+**`heimdall_signing_key`**: `id` (`sgk_...`, used as `kid`), `public_jwk`, `private_sealed` (sealed with `odin-heimdall-signing`; opened into the memory of the service `auth` at start and never written unsealed), `created_at`, `active_from`, `retired_at`.
 
 **`heimdall_migration`**: `version` (primary key), `applied_at`.
 
@@ -156,6 +156,7 @@ All under the prefix `heimdall:`. A lost cache signs every user out and loses co
 | `throttle:<what>:<who>` | a counter | section 6.8 |
 | `revoked:ses:<id>`, `revoked:usr:<id>` | 1 | the longest access token life |
 | `key:<SHA-256 of a key string>` | **published**: section 5.4 | until revoked or expired |
+| `mail:<user id>` | **published**: section 5.5 | while the user exists |
 
 ## 5. Contracts other products rely on
 
@@ -198,6 +199,10 @@ The cache entry `heimdall:key:<hash>`:
 ```
 
 Written when a key is made. Deleted when it is revoked. The service `keys` checks every 60 seconds that each key of `heimdall_key` that is neither revoked nor expired has its entry, and writes the missing ones, so that a lost cache heals by itself.
+
+### 5.5 The published mail record
+
+The cache entry `heimdall:mail:<user id>`: the user's address, sealed with the key `odin-mail-address`, which Heimdall may only encrypt with and only Odin's mail service may open. Written when a user is made or the address changes, removed when the user is deleted, and checked every 60 seconds like the key record. It lets the mail service reach a user by id, so that no message carries an address.
 
 ## 6. Flows and rules
 
@@ -285,7 +290,7 @@ A refusal is `429 rate_limited` and never says whether the address exists.
 
 ### 6.10 The first owner
 
-While `heimdall_member` has no `owner`, the installer (`20-odin.md`) may call the internal route `POST /heimdall/v1/internal/first-owner` once, with an address and a password. It makes the user, verified, with the role `owner`. Once an owner exists the route answers `409 owner_exists` forever.
+While `heimdall_member` has no `owner`, the installer's first page calls `POST /heimdall/v1/install/first-owner` with the setup code, an address and a password. Heimdall checks the code against the hash in the published entry `odin:install` (`20-odin.md` section 6.2), in constant time, and that the state is `fresh`. It makes the user, verified, with the role `owner`. A wrong code answers `403 setup_code_invalid`; at most 5 tries a minute per network address. Once an owner exists the route answers `409 owner_exists` forever. This route and the sign-in routes are open during installation.
 
 The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, called by the owner after a fresh sign-in. The former owner becomes `admin`.
 
@@ -405,7 +410,7 @@ Published by Heimdall. `data` holds ids only.
 | `odin.heimdall.config.changed` | a provider or a client changes | `kind`, `id`, `by` |
 | `odin.heimdall.token.attrs_dropped` | section 5.1 | `user` |
 
-Asked of Odin's mail service (`20-odin.md` defines the subject and the envelope): the email code, the verification link, the reset link, the invitation, and a notice to the user when a password, an address or a second factor changes. The mail request carries the address and is the one message that may; it is sealed for the mail service and never kept.
+Asked of Odin's mail service with the command `odin.cmd.mail.send` (`20-odin.md` section 10): the email code, the verification link, the reset link, the invitation, and a notice to the user when a password, an address or a second factor changes. A request names the user by id. For an address that is not yet a user's, it carries the address sealed for the mail service.
 
 Listened to: `odin.odin.setting.changed` for Heimdall's own settings.
 
@@ -470,6 +475,7 @@ Heimdall's limits: 20 outside providers, 100 clients, 500 keys, 1000 groups.
 | `transaction_expired` | 410 | section 6.1 |
 | `email_taken` | 409 | only on routes of the panel and of a signed-in user; never on registration, which answers alike for a known and an unknown address |
 | `owner_exists` | 409 | section 6.10 |
+| `setup_code_invalid` | 403 | section 6.10 |
 | `last_signin_method` | 409 | the last way to sign in cannot be removed or switched off |
 | `provider_unavailable` | 502 | section 11 |
 | `store_unavailable`, `cache_unavailable` | 503 | section 11 |

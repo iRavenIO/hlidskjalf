@@ -94,6 +94,10 @@ Heimdall publishes every revoked session, user and key on the queue (`10-heimdal
 
 A route that needs a caller and gets neither a token nor a key answers `401 missing_credentials`.
 
+### 6.5 Before the installation is finished
+
+The shared middleware reads the published entry `odin:install` (`20-odin.md` section 6.2). While its state is not `installed`, every route answers `503 not_installed`, except health and the routes a product's specification marks as open during installation.
+
 ## 7. HTTP conventions
 
 - JSON, UTF-8. An unknown field in a request is an error (`400 invalid_request`), except on bodies a product passes through to a provider.
@@ -128,15 +132,18 @@ Whether rqlite is one cluster for all products or one per product is open questi
 - Subjects are `odin.<product>.<thing>.<what happened>`, for example `odin.heimdall.user.deleted`. Only the product named in the subject publishes on it.
 - Every message has this envelope:
   ```json
-  { "v": 1, "id": "evt_...", "at": "2026-12-11T10:00:00.000Z", "tenant": "tnt_...", "type": "heimdall.user.deleted", "data": {} }
+  { "v": 1, "id": "evt_...", "at": "2026-12-11T10:00:00.000Z", "tenant": "tnt_...", "type": "heimdall.user.deleted",
+    "actor": { "kind": "user", "id": "usr_..." }, "data": {} }
   ```
+- `actor` is who caused it: `user`, `key` or `internal`, with the id. It is left out when nobody did (a timer).
+- **Commands** are the one other kind of subject: `odin.cmd.<product>.<verb>`. Any product may publish one; only the product named acts on it. The only command so far is `odin.cmd.mail.send` (`20-odin.md` section 10).
 - Delivery is at least once. A consumer keeps the ids it has handled, or acts so that a repeat does no harm.
-- A message never holds a secret, a password, a token, an email address or any content of a user's data. It holds ids.
+- A message never holds a secret, a password, a token, an email address or any content of a user's data. It holds ids. The mail command holds the values a mail needs (a code, a link) and is kept at most one hour.
 - Each product's specification lists what it publishes and what it listens to. There is no other subject.
 
 ## 10. Settings
 
-- **Boot settings** are environment variables named `ODIN_...`, set by the chart. They are only what a service needs in order to start: the base address, the addresses of the stores and the queue, and the location of the sealing key. A secret reaches a service as a mounted file; its setting ends in `_FILE`.
+- **Boot settings** are environment variables named `ODIN_...`, set by the chart. They are only what a service needs in order to start: the base address, and the addresses of rqlite, the cache, the queue and the key service (`20-odin.md` section 5.1). A secret reaches a service as a mounted file; its setting ends in `_FILE`.
 - **Every other setting** lives in Odin's config service (`20-odin.md`). A service reads its settings at start, follows changes on the queue, and applies a change without a restart. Each product's specification lists its settings with name, type, default and limits.
 - A setting's name is `<product>.<group>.<name>`, for example `heimdall.signin.password.enabled`.
 
@@ -148,12 +155,10 @@ Whether rqlite is one cluster for all products or one per product is open questi
 | Hashes and fingerprints | SHA-256 |
 | Passwords | Argon2id (m=19456 KiB, t=2, p=1, or stronger) |
 | Random | the operating system's generator; every token, code and secret from at least 256 bits, except the six-digit email code |
-| Sealing small secrets at rest | AES-256-GCM under a key derived with HKDF-SHA256 from the installation's sealing key, one derived key per product and purpose |
+| Sealing secrets at rest | the key service's transit encryption, one named key per product and purpose (`20-odin.md` section 4). No sealing key is in a file, an environment variable or a table |
 | Transport | TLS 1.3 at the entry, 1.2 where a client has no 1.3 |
 
 Permitted beside the suite, and nothing else: verification of `RS256` signatures on identity tokens of outside sign-in providers; HMAC-SHA1 inside time-based one-time codes (RFC 6238).
-
-How the sealing key is kept is decided in `20-odin.md`.
 
 ## 12. Logs
 

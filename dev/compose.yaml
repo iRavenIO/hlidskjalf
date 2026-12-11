@@ -38,6 +38,14 @@ services:
               "/rqlite/file/data"]
     ports: ["127.0.0.1:4021:4001"]
 
+  # The key service. A development server: unsealed, in memory, with a fixed
+  # root token. Never a model for an installation.
+  keyservice:
+    image: openbao/openbao:2.7.3
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200", "-dev-root-token-id=odin-dev-root"]
+    cap_add: ["IPC_LOCK"]
+    ports: ["127.0.0.1:8200:8200"]
+
   # The cache: sessions, sign-in codes, ceiling counters, rate limits.
   # Which server this is in production is open question 2.
   cache:

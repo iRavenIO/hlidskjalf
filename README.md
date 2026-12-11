@@ -28,6 +28,7 @@ This repository holds the design, the shared rules and the compose file for deve
 4. [docs/design/03-deployment.md](docs/design/03-deployment.md): the development compose file, and what the chart must do when it is written.
 5. [docs/spec/00-foundations.md](docs/spec/00-foundations.md): the rules every product follows.
 6. [docs/spec/10-heimdall.md](docs/spec/10-heimdall.md): sign-in, members and keys.
+7. [docs/spec/20-odin.md](docs/spec/20-odin.md): the key service, settings, the installer, events, webhooks, alerts and mail.
 
 ## Licence
 
