@@ -4,6 +4,8 @@ Heimdall is sign-in for an installation: accounts, the ways to sign in, tokens, 
 
 It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 14 lists what the designer chose alone and the owner may change.
 
+The exact tables, cache values, requests, answers and task cards are in `11-heimdall-build.md`. A builder reads both.
+
 ## 1. Goal and limits
 
 Heimdall does:
@@ -119,7 +121,7 @@ A deleted user keeps the row with `status = deleted`, `email`, `email_norm` and 
 | `secret_hash` | TEXT, null | SHA-256 of the secret |
 | `redirect_uris` | TEXT | a JSON list; compared exactly |
 | `first_party` | INTEGER | 1 for Yggdrasil, Draupnir and `odin-internal`; made at installation; cannot be deleted |
-| `direct_signin` | INTEGER | 1: this client may use the direct API of section 5.6 |
+| `direct_signin` | INTEGER | 1: this client may start a sign-in with the direct API of section 7.1 |
 | `created_at`, `updated_at` | INTEGER | |
 
 **`heimdall_key`**
@@ -139,7 +141,9 @@ A deleted user keeps the row with `status = deleted`, `email`, `email_norm` and 
 
 **`heimdall_signing_key`**: `id` (`sgk_...`, used as `kid`), `public_jwk`, `private_sealed` (sealed with `odin-heimdall-signing`; opened into the memory of the service `auth` at start and never written unsealed), `created_at`, `active_from`, `retired_at`.
 
-**`heimdall_migration`**: `version` (primary key), `applied_at`.
+**`heimdall_consent`**: `user_id`, `client_id`, `scopes`, `granted_at`: what a user allowed an application that is not first-party to see.
+
+The record of migrations is the shared runner's table `heimdall_schema_migration`.
 
 ### 4.2 Entries in the cache
 
@@ -156,7 +160,8 @@ All under the prefix `heimdall:`. A lost cache signs every user out and loses co
 | `reset:<SHA-256>` | user id | 30 minutes; read once |
 | `verify:<SHA-256>` | user id, address | 24 hours; read once |
 | `throttle:<what>:<who>` | a counter | section 6.8 |
-| `revoked:ses:<id>`, `revoked:usr:<id>` | 1 | the longest access token life |
+| `revoked:ses:<id>`, `revoked:usr:<id>`, `revoked:key:<id>` | the time it was set | the longest access token life |
+| `bs:<SHA-256 of the browser cookie>` | the browser's sign-in, which lets a second client skip the sign-in page | as the session |
 | `key:<SHA-256 of a key string>` | **published**: section 5.4 | until revoked or expired |
 | `mail:<user id>` | **published**: section 5.5 | while the user exists |
 
@@ -329,7 +334,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 | `POST /heimdall/revoke` | client | revokes the session of a refresh token |
 | `GET /heimdall/logout` | anon | ends the browser's session and returns to a registered address |
 
-**Direct API (auth)**; only for a client with `direct_signin = 1`
+**Sign-in routes (auth).** They serve a transaction made by `GET /heimdall/authorize` for any client; `signin/start` makes one without the OpenID Connect routes and is only for a client with `direct_signin = 1`
 
 | Route | Caller | Does |
 |---|---|---|
@@ -340,6 +345,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 | `GET /heimdall/v1/signin/sso/{provider id}` | anon | sends the browser to the provider |
 | `GET /heimdall/v1/signin/sso/callback` | anon | the provider's return |
 | `POST /heimdall/v1/signin/totp` | anon | second factor |
+| `POST /heimdall/v1/signin/consent` | anon | the user allows or refuses an application that is not first-party |
 | `POST /heimdall/v1/signin/finish` | anon | tokens, or an authorization code |
 | `POST /heimdall/v1/register` | anon | by the policy of section 6.6; sends the verification mail |
 | `POST /heimdall/v1/register/verify` | anon | proves the address |
@@ -496,7 +502,7 @@ Heimdall's limits: 20 outside providers, 100 clients, 500 keys, 1000 groups.
 
 ## 13. Tasks
 
-Each task follows `00-foundations.md` section 14. All are in the repository `heimdall`, except H.0.
+Each task's full card (needs, files, steps, tests by name) is in `11-heimdall-build.md` section 11; this table is the summary. All are in the repository `heimdall`, except H.0, whose packages are defined in `01-engineering.md` section 5.
 
 | # | Task | Read | Done when |
 |---|---|---|---|

@@ -292,6 +292,7 @@ func Clock(t time.Time) *FakeClock
 func Token(t *testing.T, claims map[string]any) string          // signed by a test key that testkit's verifier trusts
 func Key(t *testing.T, scopes ...string) string                 // writes the published key record into the test cache
 func Stack(t *testing.T) *Env                                   // integration: connections to the development stack, each test under its own tenant id and prefixes
+// Env.Stop(name) and Env.Start(name) stop and start one part of the stack for a failure test; such tests run alone (no t.Parallel)
 func AssertNoSecrets(t *testing.T, logs []byte, secrets ...string)
 func CallTwice(t *testing.T, do func() *http.Response)          // asserts both answers are equal and the effect happened once
 func FakeProvider(t *testing.T) *Provider                       // an OpenAI-shaped and an Anthropic-shaped model provider with scripted answers, delays and failures

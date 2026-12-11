@@ -76,7 +76,7 @@ A JWT signed with ES256. Its claims are in `10-heimdall.md` section 5.1. The che
 2. The signature is valid.
 3. `iss` is `<base>/heimdall`. `tid` is the installation's tenant. `exp` is in the future and `iat` is not more than 60 seconds ahead.
 4. `aud` contains `odin`.
-5. The session `sid` is not in the revoked set (section 6.3).
+5. The session `sid` is not in the revoked set, and the user `sub` has no revocation newer than the token's `iat` (section 6.3).
 
 A token that fails is answered `401 invalid_token`, with no word on which check failed.
 
@@ -120,7 +120,7 @@ The shared middleware reads the published entry `odin:install` (`20-odin.md` sec
 | Store | Used for | Rule |
 |---|---|---|
 | rqlite | small data written rarely | one table prefix per product: `heimdall_`, `odin_`, `huginn_`, `saga_`, `muninn_`. Each product has its own setting for the address, `ODIN_<PRODUCT>_DB_URL` |
-| Cache | sessions, codes, counters, rate limits, published records, idempotency answers | one key prefix per product, `heimdall:` and so on. A product writes only under its own prefix. Reading another product's keys is allowed only where a specification names the key as published |
+| Cache | sessions, codes, counters, rate limits, published records, idempotency answers | one key prefix per product, `heimdall:` and so on. A product writes only under its own prefix. Reading another product's keys is allowed only where a specification names the key as published. One exception to writing: any product that accepts a key sets `heimdall:key_used:<key id>` (`11-heimdall-build.md` section 8) |
 | ClickHouse | traces, usage records, the record of events | one database per product |
 | Object store | users' files, backups | one bucket; paths start with `<tenant id>/<product>/` |
 
