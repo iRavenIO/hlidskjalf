@@ -130,6 +130,7 @@ A section is a row of `muninn_view`, a table this file adds to Muninn (section 1
 | `visible_to` | `all`, or a list of group ids |
 | `can_edit` | whether the user may change what it shows |
 | `enabled` | |
+| `min_template_version` | the template version a user's space must have reached for the section to be shown (default 1) |
 
 | Kind | `source` | Shows | `config` |
 |---|---|---|---|
@@ -198,7 +199,7 @@ A section may name a shared space instead of the user's own (`source.space`). It
 
 ## 10. Tasks
 
-In the repository `draupnir`, except D.9 and D.10.
+In the repository `draupnir`, except D.9 and D.10. Each task's full card is in `71-draupnir-build.md` section 8; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|

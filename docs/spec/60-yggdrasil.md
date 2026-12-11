@@ -73,7 +73,7 @@ Made by ourselves, because nothing ready fits: the tree and time line of a trace
 
 A small container serves the built files at `/console/` and nothing else. Every path under `/console/` that is not a file answers `index.html`. Files with a hash in their name are cached for a year; `index.html` is never cached.
 
-Headers on every answer: a content security policy that allows scripts, styles, fonts and images only from the installation's own origin (plus the logo's address of `odin.brand.logo_url`), no inline script, `frame-ancestors 'none'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: same-origin`.
+Headers on every answer: a content security policy that allows scripts, styles, fonts and images only from the installation's own origin (plus the logo's address of `odin.brand.logo_url`), no inline script, `frame-ancestors 'none'`, frames only from its own origin (the preview of the safe, `71-draupnir-build.md` section 6); `X-Content-Type-Options: nosniff`; `Referrer-Policy: same-origin`.
 
 The console makes no request to any other origin. No analytics, no fonts or scripts from outside.
 
@@ -294,7 +294,7 @@ A link to the portal's account pages (`70-draupnir.md`). The console has none of
 
 ## 12. Tasks
 
-All in the repository `yggdrasil`.
+All in the repository `yggdrasil`. Each task's full card is in `61-yggdrasil-build.md` section 9; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|

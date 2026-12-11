@@ -176,6 +176,8 @@ The gateway reads `saga.capture`, `saga.capture.names`, `saga.content.max_kb` an
 
 **`GET /saga/v1/media/{sha256}`** (`saga.content.read`): `404` unless `saga.media` has the hash. Streams the object; honours `Range` (answers `206` with `Content-Range`); headers: the stored type, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox; default-src 'none'`, `Content-Disposition: inline`, `Cache-Control: private, no-store`.
 
+**`POST /saga/v1/media/{sha256}/ticket`** (`saga.content.read`) → `{"url": "/saga/v1/media/<sha256>?t=<ticket>", "expires_at"}`. A page's picture, sound or film element cannot send a token, so it is given this address. The ticket is 32 random bytes; `saga:ticket:<hex SHA-256>` = the file's hash, for 5 minutes. `GET /saga/v1/media/{sha256}?t=` accepts a live ticket of that hash in place of a credential; it is not used up, so that the player's range requests all pass.
+
 ## 6. Reading
 
 ### 6.1 The filter
@@ -343,7 +345,7 @@ Each card follows `01-engineering.md` section 9. Cards that list only tests foll
 - **Tests:** `TestSearch_WordOfOutput_WithinAMinute` (integration); `TestSearch_MaskedWordFindsNothing`; `TestSearch_AllWordsInOneSpan`; `TestSearch_NeedsContentRead`; `TestSearch_AtFacts_409`.
 
 ### S.9 Serving media
-- **Tests:** `TestMedia_Range_206`; `TestMedia_Headers`; `TestMedia_UnknownHash_404`; `TestMedia_NeedsContentRead`.
+- **Tests:** `TestMedia_Range_206`; `TestMedia_Headers`; `TestMedia_UnknownHash_404`; `TestMedia_NeedsContentRead`; `TestTicket_ServesRangesUntilExpiry`; `TestTicket_OnlyItsOwnFile`; `TestTicket_NeedsContentReadToMake`.
 
 ### S.10 The live stream and the overview
 - **Tests:** `TestLive_SpanWithin2s` (integration); `TestLive_NeverCarriesContent`; `TestLive_FilterApplied`; `TestLive_RateCap_Skipped`; `TestOverview_Series_StepChosen`.

@@ -384,7 +384,7 @@ Every write: validate the whole catalogue as it would be (load, apply, `Validate
 
 **`GET /huginn/v1/usage/calls`**: the rows, with the same filters, `cursor`, `limit`.
 
-**`GET /huginn/v1/usage/me`** (a user's token or a user's own key): `{"today":{"credits","calls"},"month":{...},"ceilings":[{"subject_kind","window","limit_credits","used_credits","resets_at"}]}`. `used_credits` is `settled + held` of the cell.
+**`GET /huginn/v1/usage/me`** (a user's token or a user's own key): `{"today":{"credits","calls"},"month":{...},"ceilings":[{"subject_kind","window","limit_credits","used_credits","resets_at"}]}`. `used_credits` is `settled + held` of the cell. With `group_by` (only `day` and `name`), `from` and `to`, it also answers `"rows"` as `GET /huginn/v1/usage` does, limited to the caller's own calls.
 
 **Ceilings and limits**: `Ceiling` and `Limit` are their rows. `GET /huginn/v1/ceilings/state?subject_kind=&subject_id=`: `{"cells":[{"ceiling","window","start","settled","held","limit_credits"}]}`.
 
