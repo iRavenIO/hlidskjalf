@@ -156,6 +156,7 @@ While the state is not `installed`, every service of every product answers `503 
 | 3 | The key service: a value is sealed and opened; the warning of section 4 point 7 is ticked | yes | `POST /odin/v1/resources/key-service/test` |
 | 4 | Object store | yes | section 6.1 |
 | 5 | Trace store | no; without it Saga is off | section 6.1 |
+| 5b | Whether the content of calls is kept: `facts` or `content`, with one line that says what each means. Asked only when step 5 is done; no choice is made for the owner | yes, when step 5 is done | the setting `saga.capture` (`40-saga.md` section 5.1) |
 | 6 | Mail | no; without it the mail ways of sign-in are off | section 6.1 |
 | 7 | The installation's name, logo and colour | yes | settings `odin.brand.*` |
 | 8 | A first model provider | no | Huginn's routes |

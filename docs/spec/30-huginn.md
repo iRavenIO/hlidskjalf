@@ -216,7 +216,7 @@ When no candidate is left the answer is `503 model_unavailable`. When every cand
 
 ### 6.5 Per-call wishes
 
-For a key with the scope `huginn.route.override` only. Any other caller that sends one is refused (`403 override_not_allowed`).
+For a key with the scope `huginn.route.override`, and for a member whose role holds the permission of the same name (the playground of `40-saga.md` section 11.4), only. Any other caller that sends one is refused (`403 override_not_allowed`).
 
 | Header | Effect |
 |---|---|
@@ -226,6 +226,8 @@ For a key with the scope `huginn.route.override` only. Any other caller that sen
 | `odin-no-fallback: 1` | one candidate, no failover |
 
 Any caller may send `odin-cache: no-store` (do not read or write the cache) and up to 8 tags `odin-tag-<name>: <value>` (rules and usage see them; a tag's value is at most 64 characters).
+
+Any caller may also send the trace headers, which never reach a provider and are never used for a decision: `odin-trace-id`, `odin-parent-id`, `odin-session-id` (each 1 to 64 of `A-Z a-z 0-9 . _ : -`), `odin-prompt: <name>@<version>`, and `odin-trace: facts` or `off` to lower what is kept of this call. A header that is not valid is ignored. What the gateway sends to Saga, and how it lifts pictures, sound and video out of a call, is `40-saga.md` sections 5.2 and 6.
 
 ## 7. Ceilings and the reservation
 
@@ -386,7 +388,7 @@ Besides the doors: `GET /huginn/v1/models` lists the names visible to the caller
 | Permission | owner | admin | developer | reader |
 |---|---|---|---|---|
 | `huginn.catalog.read`, `huginn.usage.read`, `huginn.ceilings.read`, `huginn.jobs.read` | yes | yes | yes | yes |
-| `huginn.names.write` | yes | yes | yes | no |
+| `huginn.names.write`, `huginn.route.override`, `huginn.route.any_model` | yes | yes | yes | no |
 | `huginn.providers.write`, `huginn.models.write`, `huginn.guards.write`, `huginn.ceilings.write` | yes | yes | no | no |
 
 Key scopes: `huginn.call`, `huginn.route.override`, `huginn.route.any_model`, `huginn.usage.read`, `huginn.jobs.read`, `huginn.jobs.write`. A user's own key holds `huginn.call` only.
