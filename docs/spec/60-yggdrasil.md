@@ -20,7 +20,7 @@ Yggdrasil does not:
 - draw free dashboards (Grafana does, `40-saga.md` section 13);
 - serve users of the customer's applications. That is Draupnir.
 
-The interface is in English. The design system supports both writing directions, because Draupnir is translated (`70-draupnir.md`).
+The interface is in English. The design system keeps every word out of its components, because Draupnir is translated (`70-draupnir.md`). It supports languages written left to right; right-to-left languages are not supported in version 1.
 
 ## 2. The repository
 
@@ -58,7 +58,7 @@ Every library is open source under a licence that fits Apache 2.0. Versions and 
 | Sign-in | oidc-client-ts | 3 | Apache-2.0 |
 | Words and translation | i18next with react-i18next | 27, 18 | MIT |
 | Dates | date-fns, and the browser's `Intl` for numbers and money | 4 | MIT |
-| Fonts | Inter (Latin), Vazirmatn (Arabic script), JetBrains Mono (code), as files in the package | | OFL-1.1 |
+| Fonts | Inter (text; Latin, Greek and Cyrillic), JetBrains Mono (code), as files in the package | | OFL-1.1 |
 | Types of the API | openapi-typescript, from each product's description (section 4.3) | 7 | MIT |
 | Tests | Vitest, Testing Library, msw for fake answers, Playwright, axe | | MIT, Apache-2.0 |
 | The page of components | Storybook | 11 | MIT |
@@ -135,7 +135,7 @@ No component holds a colour, a size or a space of its own. A check in the build 
 Every component:
 
 - works with the keyboard alone and names itself to a screen reader; meets WCAG 2.2 AA;
-- is right in both writing directions and both themes;
+- is right in both themes, and with long words (a German label must not break it);
 - has loading, empty, error and disabled states where they apply;
 - has a story in Storybook for each state, and a test that runs axe on it.
 
@@ -235,6 +235,7 @@ Paths are under `/console`. "Reads" names the permission that shows the page.
 | One user's space | `/spaces/{user}` | `muninn.content.read`, under the installation's access mode | a file browser, read only; a banner says that this opening is recorded and the user will see it; in the mode `consent` a form to ask, and the state of the request |
 | Shared spaces | `/shared`, `/shared/{id}` | `muninn.shared.read` | a file browser with editing: notes in the editor with a preview, tables as a grid with a query box, collections with a test query; who reads and writes |
 | Templates | `/templates` | `muninn.spaces.read` | what a new space starts with |
+| Safe | `/safe-design` | `muninn.spaces.read` | the sections users see in the portal, with a preview (`70-draupnir.md` section 6.4) |
 | Settings | `/data-settings` | `odin.settings.read` | the access mode, the embedding name and key, limits |
 
 ### 7.6 Platform (Odin)
@@ -247,6 +248,7 @@ Paths are under `/console`. "Reads" names the permission that shows the page.
 | Webhooks | `/webhooks`, `/webhooks/{id}` | `odin.webhooks.read` | addresses, the events each gets, deliveries with their answers, test, a new secret |
 | Mail | `/mail` | `odin.settings.read` | the templates with a preview on sample data, a test message |
 | Brand | `/brand` | `odin.settings.read` | name, logo, colour, with a live preview of the console and the portal |
+| Portal | `/portal` | `odin.settings.read` | the portal's languages, parts, texts and links (`70-draupnir.md` section 4), with a preview |
 
 The settings page is generated: a product that declares a new setting gets its field without a change to the console.
 
@@ -274,7 +276,7 @@ A link to the portal's account pages (`70-draupnir.md`). The console has none of
 
 ## 10. Tests owed
 
-1. Every component: its states, the keyboard, axe, both directions, both themes.
+1. Every component: its states, the keyboard, axe, both themes.
 2. Every page: against fake answers (msw) made from the products' descriptions: loading, empty, error, and each role.
 3. `permissions.ts` against the tables of the specifications.
 4. End to end (Playwright) against the development stack: install, sign in, add a provider, make a key, make a call, open its trace.
@@ -297,7 +299,7 @@ All in the repository `yggdrasil`.
 | # | Task | Read | Done when |
 |---|---|---|---|
 | Y.1 | The workspace, the build, the checks (types, lint, the token check, the licence check) | 2, 3 | a raw colour fails the build; a copyleft dependency fails the build |
-| Y.2 | Tokens, themes, the brand colour, fonts | 5.1 | every brand colour of a test set gives text with contrast of at least 4.5 to 1; both themes and both directions render |
+| Y.2 | Tokens, themes, the brand colour, fonts | 5.1 | every brand colour of a test set gives text with contrast of at least 4.5 to 1; both themes render |
 | Y.3 | Components: actions, forms, layout, feedback | 5.2 | the tests of section 10 point 1 pass for each |
 | Y.4 | Components: DataTable, FilterBar, SavedViews, charts | 5.2 | 10,000 rows scroll smoothly; a filter is in the address and restores from it |
 | Y.5 | The API client, the generated types, sign-in | 4.2, 4.3 | a renewal happens once for many calls at the same time; a user without a role sees the one page |
@@ -329,13 +331,14 @@ Stop and ask the owner if a page needs a route no product offers, or a library o
 3. The console is `compact` and the portal `comfortable`, from the same tokens.
 4. The brand is a name, a logo and one colour; everything else of the look is fixed.
 5. The settings pages are generated from what products declare.
-6. The fonts Inter, Vazirmatn and JetBrains Mono.
+6. The fonts Inter and JetBrains Mono.
 7. Light and dark themes both, from the start.
 8. The console has no account pages of its own.
 
 ## 15. Later
 
 - A translated console.
+- Right-to-left languages. The styles use logical properties from the start, so that this stays a matter of testing and fonts.
 - Dashboards inside the console.
 - A second confirmation of identity before dangerous actions.
 - Views a member arranges for themselves on the overview.

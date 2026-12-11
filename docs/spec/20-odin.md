@@ -170,6 +170,8 @@ The pages are in Yggdrasil. After the installation the same resource steps are t
 
 `GET /odin/v1/brand` is public and answers the values of `odin.brand.*`: the name, the logo's address and the colour. The front ends read it before sign-in.
 
+`GET /odin/v1/portal` is public and answers the settings `odin.portal.*`, which the config service declares for the portal because the portal has no service of its own. They are listed in `70-draupnir.md` section 4.
+
 ## 7. The record of events
 
 1. The events service follows every subject under `odin.` except the commands (`odin.cmd.>`) and writes one row per message to ClickHouse, table `odin.event`: `id`, `at`, `type`, `product`, `actor_kind`, `actor_id`, `data` (JSON).
@@ -246,6 +248,7 @@ The stream of this subject keeps a message at most one hour and is the only plac
 | `draupnir/reset_password` | forgot password | `link` |
 | `draupnir/account_changed` | a password, address or second factor changed | `what` |
 | `draupnir/invite_user` | an invitation to register | `link` |
+| `draupnir/access_request` | a member asks to see a user's data (`50-muninn.md` section 5.2) | `link` |
 | `yggdrasil/invite_member` | an invitation with a role | `link`, `role` |
 | `yggdrasil/alert` | section 9 | `alert_key`, `link` |
 | `yggdrasil/test` | the resource test | none |

@@ -93,6 +93,8 @@ Users read and write by their groups. Members: every role reads; `owner`, `admin
 
 Every opening of a user's content by a member writes one small object under that space, `access/<time>-<id>`: the member's id, the time, the route, the file or query touched (ids only), and for `consent` the grant. It is written before the content is answered; if it cannot be written the content is not answered.
 
+A user answers requests with `GET /muninn/v1/spaces/me/access/requests`, `POST .../{id}/answer` (`yes` or `no`) and ends a grant early with `DELETE /muninn/v1/spaces/me/access/grants/{id}`.
+
 `GET /muninn/v1/spaces/me/access` shows a user their record, newest first. The portal shows it. The record is removed only with the space. Each opening is also the event `odin.muninn.content.opened` (ids only).
 
 ## 6. How a space is stored
@@ -303,7 +305,7 @@ A template says what a new space starts with. `muninn_template` (rqlite): `id`, 
 - `POST /muninn/v1/spaces/me/apply-template` adds a template's missing items to an existing space; it never overwrites.
 - Panel routes: `GET`, `POST`, `PATCH`, `DELETE /muninn/v1/admin/templates[/{id}]`.
 
-How the portal shows a space built from a template (the "safe") is in `70-draupnir.md`.
+How the portal shows a space built from a template (the "safe") is in `70-draupnir.md`. Its sections are the table `muninn_view` (rqlite), defined there in section 6.2, with the routes `GET /muninn/v1/views` (a signed-in user: the enabled sections visible to them) and `GET`, `POST`, `PATCH`, `DELETE /muninn/v1/admin/views[/{id}]` (`muninn.spaces.read`, `muninn.config.write`). A section that names a table or a column the default template does not have is refused.
 
 ## 14. Panel routes and permissions
 
@@ -327,7 +329,7 @@ Key scopes: `muninn.user`, `muninn.shared.read`, `muninn.shared.write`. A user's
 
 ## 15. Data outside the spaces
 
-- **rqlite:** `muninn_shared_space`, `muninn_template`, `muninn_access_request` (`id`, `user`, `member`, `reason`, `state`, `asked_at`, `answered_at`, `until`).
+- **rqlite:** `muninn_shared_space`, `muninn_template`, `muninn_view`, `muninn_access_request` (`id`, `user`, `member`, `reason`, `state`, `asked_at`, `answered_at`, `until`).
 - **Cache:** `muninn:head:<space>` (the newest commit), `muninn:commit:<space>` (the lock of section 6.2), `muninn:grant:<user>:<member>` (a consent, with its life), `muninn:size:<space>` (bytes and files, rebuilt from the state when missing), `muninn:embed:queue` positions.
 - **ClickHouse:** none. Muninn works without the trace store.
 
