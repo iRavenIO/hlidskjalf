@@ -20,22 +20,23 @@ The tasks themselves are defined at the end of each specification. This file onl
 
 Besides the "stop" line of each specification's tasks:
 
-- before the first task, the questions of section 3;
 - at the end of every stage, with the stage's proof shown (section 4);
 - before adding a dependency that is not named in a specification;
 - before any change to a specification's contract with another product (a route, a published record, a message, a permission);
 - when a measurement contradicts a default (the limits of collections, the speed of rqlite, the size of the console);
 - before anything that is public or hard to undo: a release, a package name on a registry, a new repository.
 
-## 3. Open before the first task
+## 3. Settled before the first task
 
-| # | Question | Proposed |
+The owner answered these on 2026-12-11.
+
+| # | Question | Answer |
 |---|---|---|
-| 1 | The language of the services | Go. Every specification assumes it |
-| 2 | Where the chart lives | `deploy/` in the workspace repository |
-| 3 | How the development stack runs. `dev/compose.yaml` describes it, but it has never been run, and the owner's machine does not use Docker | Native programs started by one script (`dev/up.sh`) for rqlite, Valkey, NATS, OpenBao, ClickHouse, a mail catcher and the object store; the compose file stays for others. To be decided with the owner before stage 0 |
-| 4 | Where the tests of a push run | The owner's existing build system, one pipeline per repository; to be shown to the owner before it is set up |
-| 5 | The names of the packages on npm, PyPI and the Swift index, and the three library repositories | Not created until the owner says so |
+| 1 | The language of the services | Go |
+| 2 | Where the chart lives | a repository of its own, `asgard`. The owner writes the chart. `docs/design/03-deployment.md` keeps the list of what it must do |
+| 3 | How the development stack runs | `dev/compose.yaml`, with Docker. A builder may run it in a virtual machine or install the same programs there by hand; the addresses of `dev/stack.env` are the contract either way |
+| 4 | Where the tests of a push run | the owner sets this up. It is not a task of this plan |
+| 5 | The client libraries | repositories `odin-js`, `odin-python`, `odin-swift`; packages `@odin/client`, `odin-client`, `Odin`. Whether the names are free on the registries is checked at the first release. The repositories are made when the owner says so |
 
 ## 4. The stages
 

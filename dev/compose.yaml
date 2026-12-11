@@ -2,9 +2,11 @@
 # For a developer's machine only: every port is bound to 127.0.0.1 and every
 # password here is a fixed development value. Never use this file to deploy.
 #
-#   docker compose -f dev/compose.yaml up -d
-#   docker compose -f dev/compose.yaml down        # stop; the volumes stay
-#   docker compose -f dev/compose.yaml down -v     # stop and delete the data
+#   dev/up.sh          start everything, prepare it, run dev/check.sh
+#   dev/check.sh       test every system from this machine
+#   dev/down.sh        stop; the volumes stay       (dev/down.sh -v deletes the data)
+#
+# The addresses a service or a test uses are in dev/stack.env.
 name: odin-dev
 
 x-rqlite: &rqlite
@@ -12,7 +14,8 @@ x-rqlite: &rqlite
   entrypoint: ["rqlited"]
   # In memory, as in production (docs/design/01-small-data.md). The size is
   # several times the data a developer is likely to hold.
-  tmpfs: ["/rqlite/file:size=512m"]
+  # Mode 1777 because rqlited does not run as root.
+  tmpfs: ["/rqlite/file:size=512m,mode=1777"]
 
 services:
   # The small data: three nodes, each of which can become the leader.
@@ -46,18 +49,39 @@ services:
     cap_add: ["IPC_LOCK"]
     ports: ["127.0.0.1:8200:8200"]
 
-  # The cache: sessions, sign-in codes, ceiling counters, rate limits.
-  # Which server this is in production is open question 2.
-  cache:
-    image: valkey/valkey:8-alpine
-    ports: ["127.0.0.1:6379:6379"]
+  # Turns on the transit engine and makes the named keys (docs/spec/20-odin.md section 4).
+  keyservice-init:
+    image: openbao/openbao:2.7.3
+    depends_on: [keyservice]
+    environment:
+      BAO_ADDR: http://keyservice:8200
+      BAO_TOKEN: odin-dev-root
+    volumes: ["./init/keyservice.sh:/init.sh:ro"]
+    entrypoint: ["/bin/sh", "/init.sh"]
+    restart: "no"
 
-  # The queue between services.
+  # The cache: sessions, sign-in codes, ceiling counters, rate limits.
+  # One node in cluster mode that holds every slot, so that a script whose keys
+  # are in two slots fails here as it would in production. It announces
+  # 127.0.0.1, because services under development run on this machine.
+  cache:
+    image: valkey/valkey:9-alpine
+    command: ["valkey-server", "--cluster-enabled", "yes", "--cluster-announce-ip", "127.0.0.1",
+              "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:6379:6379"]
+  cache-init:
+    image: valkey/valkey:9-alpine
+    depends_on: [cache]
+    volumes: ["./init/cache.sh:/init.sh:ro"]
+    entrypoint: ["/bin/sh", "/init.sh"]
+    restart: "no"
+
+  # The queue between services. 8222 is its monitoring page.
   nats:
-    image: nats:2.10-alpine
-    command: ["-js", "-sd", "/data"]
+    image: nats:2.12-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
     volumes: ["nats:/data"]
-    ports: ["127.0.0.1:4222:4222"]
+    ports: ["127.0.0.1:4222:4222", "127.0.0.1:8222:8222"]
 
   # The object store: each user's files, and the backups of rqlite.
   rustfs:
@@ -68,19 +92,33 @@ services:
     volumes: ["rustfs:/data"]
     ports: ["127.0.0.1:9000:9000"]
 
+  # Makes the bucket `odin-dev`.
+  rustfs-init:
+    image: curlimages/curl:latest
+    depends_on: [rustfs]
+    volumes: ["./init/bucket.sh:/init.sh:ro"]
+    entrypoint: ["/bin/sh", "/init.sh"]
+    restart: "no"
+
   # The trace store: traces, usage records, the record of events.
+  # 8123 is HTTP. The native protocol is on 19000 here, because 9000 is the object store's.
   clickhouse:
-    image: clickhouse/clickhouse-server:25.3
+    image: clickhouse/clickhouse-server:25.8
     environment:
       CLICKHOUSE_DB: odin
       CLICKHOUSE_USER: odin-dev
       CLICKHOUSE_PASSWORD: odin-dev-secret
-    volumes: ["clickhouse:/var/lib/clickhouse"]
-    ports: ["127.0.0.1:8123:8123"]
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./init/clickhouse.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:19000:9000"]
 
   # Catches every mail a service sends and shows it at http://127.0.0.1:8025.
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:latest
     ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
 
 volumes:

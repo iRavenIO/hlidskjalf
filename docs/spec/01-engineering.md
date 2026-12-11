@@ -340,7 +340,7 @@ The trace store, the object store and mail are not boot settings: they are resou
 
 ## 8. The development stack and tests
 
-- The stack is the set of programs of `dev/compose.yaml` on the addresses of `docs/design/03-deployment.md`. How it is started on a builder's machine is question 3 of `99-build-plan.md`. A builder never starts or changes it without that answer.
+- The stack is the set of programs of `dev/compose.yaml`, started with Docker (`dev/up.sh`), on the addresses of `dev/stack.env`. A builder in a virtual machine may instead install the same programs there, on the same addresses.
 - `make itest` reads the stack's addresses from `dev/stack.env` in the workspace and skips, saying so, when the file is absent. A skipped test is reported as not run, never as passed.
 - Unit tests fake the stores with the small in-memory fakes of `testkit` (`testkit.Cache()`, `testkit.Queue()`, `testkit.DB()` which runs the product's migrations on an in-process SQLite). Rules that depend on a store's real behaviour (a script, a conditional write, a queue redelivery) are integration tests.
 - The `openapi` test walks the registered routes and fails on: a route without a description, a description without a route, a permission that differs, or an error code a handler can return that the description does not list.

@@ -17,7 +17,7 @@ yggdrasil/
   scripts/gen-api.mjs          openapi-typescript over the five descriptions
   api/                         heimdall.yaml, odin.yaml, huginn.yaml, saga.yaml, muninn.yaml: copies of each product's openapi.yaml, with the commit each was copied from in api/SOURCES
   packages/ui/
-    package.json               name @odin/ui (the public name is question 5 of the build plan)
+    package.json               name @odin/ui (checked against the registry at the first release)
     src/tokens.css, src/theme.ts (themes, the brand colour), src/fonts/
     src/<Component>/<Component>.tsx, .stories.tsx, .test.tsx, index.ts
     src/index.ts               every export

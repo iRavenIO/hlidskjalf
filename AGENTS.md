@@ -22,3 +22,4 @@ This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repo
 - One branch, `main`. No feature branches, no history rewrite, no force push.
 - Never claim a test ran or passed unless it did. Say what was not exercised.
 - Nothing is deployed, tagged or made public without the owner's word.
+- The development stack runs with Docker from `dev/compose.yaml` (`dev/up.sh`, `dev/check.sh`, `dev/down.sh`). The owner allowed Docker on his machine for this stack on 2026-12-11. Docker is used for nothing else: images of the products are not built here.
