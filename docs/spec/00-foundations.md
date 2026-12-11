@@ -126,7 +126,11 @@ The shared middleware reads the published entry `odin:install` (`20-odin.md` sec
 
 Migrations: `docs/design/01-small-data.md`, section 2.2.
 
-Whether rqlite is one cluster for all products or one per product is open question 1. The rules above hold either way.
+rqlite is one cluster for all products. Each product reads the address from its own boot setting, so that a product can be given a cluster of its own later.
+
+The cache is Valkey in cluster mode. Services use only the standard Redis commands, and scripts that touch several keys keep them in one hash slot, so that an installation's own Redis works too. A mode in which two nodes accept writes for the same key is never used: it can lose an increment.
+
+The queue is NATS with JetStream.
 
 ## 9. The queue
 

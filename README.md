@@ -35,7 +35,8 @@ This repository holds the design, the shared rules and the compose file for deve
 11. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
 12. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
 13. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
-14. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
+14. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
+15. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
 
 ## Licence
 

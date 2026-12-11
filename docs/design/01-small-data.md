@@ -11,7 +11,7 @@ Decided with the owner on 2026-12-11.
 | Usage records of each call, the record of events, traces | large; only ever added to | ClickHouse |
 | Each user's own files | large | the object store (RustFS) |
 
-The queue between services is proposed as NATS with JetStream. The cache is not settled (see `02-open-questions.md`).
+The queue between services is NATS with JetStream. The cache is Valkey in cluster mode; an installation's own Redis also works.
 
 No call to a model reads or writes rqlite on its way. The gateway reads from memory and the cache.
 
