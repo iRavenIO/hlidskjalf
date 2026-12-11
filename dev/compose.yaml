@@ -1,0 +1,81 @@
+# The outside systems an Odin service needs while it is being developed.
+# For a developer's machine only: every port is bound to 127.0.0.1 and every
+# password here is a fixed development value. Never use this file to deploy.
+#
+#   docker compose -f dev/compose.yaml up -d
+#   docker compose -f dev/compose.yaml down        # stop; the volumes stay
+#   docker compose -f dev/compose.yaml down -v     # stop and delete the data
+name: odin-dev
+
+x-rqlite: &rqlite
+  image: rqlite/rqlite:10.9.1
+  entrypoint: ["rqlited"]
+  # In memory, as in production (docs/design/01-small-data.md). The size is
+  # several times the data a developer is likely to hold.
+  tmpfs: ["/rqlite/file:size=512m"]
+
+services:
+  # The small data: three nodes, each of which can become the leader.
+  rqlite1:
+    <<: *rqlite
+    command: ["-node-id", "1", "-http-addr", "0.0.0.0:4001", "-http-adv-addr", "rqlite1:4001",
+              "-raft-addr", "0.0.0.0:4002", "-raft-adv-addr", "rqlite1:4002",
+              "-bootstrap-expect", "3", "-join", "rqlite1:4002,rqlite2:4002,rqlite3:4002",
+              "/rqlite/file/data"]
+    ports: ["127.0.0.1:4001:4001"]
+  rqlite2:
+    <<: *rqlite
+    command: ["-node-id", "2", "-http-addr", "0.0.0.0:4001", "-http-adv-addr", "rqlite2:4001",
+              "-raft-addr", "0.0.0.0:4002", "-raft-adv-addr", "rqlite2:4002",
+              "-bootstrap-expect", "3", "-join", "rqlite1:4002,rqlite2:4002,rqlite3:4002",
+              "/rqlite/file/data"]
+    ports: ["127.0.0.1:4011:4001"]
+  rqlite3:
+    <<: *rqlite
+    command: ["-node-id", "3", "-http-addr", "0.0.0.0:4001", "-http-adv-addr", "rqlite3:4001",
+              "-raft-addr", "0.0.0.0:4002", "-raft-adv-addr", "rqlite3:4002",
+              "-bootstrap-expect", "3", "-join", "rqlite1:4002,rqlite2:4002,rqlite3:4002",
+              "/rqlite/file/data"]
+    ports: ["127.0.0.1:4021:4001"]
+
+  # The cache: sessions, sign-in codes, ceiling counters, rate limits.
+  # Which server this is in production is open question 2.
+  cache:
+    image: valkey/valkey:8-alpine
+    ports: ["127.0.0.1:6379:6379"]
+
+  # The queue between services.
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-sd", "/data"]
+    volumes: ["nats:/data"]
+    ports: ["127.0.0.1:4222:4222"]
+
+  # The object store: each user's files, and the backups of rqlite.
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: odin-dev
+      RUSTFS_SECRET_KEY: odin-dev-secret
+    volumes: ["rustfs:/data"]
+    ports: ["127.0.0.1:9000:9000"]
+
+  # The trace store: traces, usage records, the record of events.
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.3
+    environment:
+      CLICKHOUSE_DB: odin
+      CLICKHOUSE_USER: odin-dev
+      CLICKHOUSE_PASSWORD: odin-dev-secret
+    volumes: ["clickhouse:/var/lib/clickhouse"]
+    ports: ["127.0.0.1:8123:8123"]
+
+  # Catches every mail a service sends and shows it at http://127.0.0.1:8025.
+  mailpit:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
+volumes:
+  nats:
+  rustfs:
+  clickhouse:

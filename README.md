@@ -2,7 +2,7 @@
 
 The workspace of Odin: a platform for one tenant that gives an application sign-in, a model gateway, traces, and each user's own encrypted data.
 
-This repository holds the design, the shared rules and (later) the chart. The code lives in seven other repositories, cloned side by side into this folder.
+This repository holds the design, the shared rules and the compose file for development. The code lives in seven other repositories, cloned side by side into this folder.
 
 | Folder | Repository | What it is |
 |---|---|---|
@@ -25,6 +25,7 @@ This repository holds the design, the shared rules and (later) the chart. The co
 1. [docs/design/00-overview.md](docs/design/00-overview.md): the goal, the services, the rules between them.
 2. [docs/design/01-small-data.md](docs/design/01-small-data.md): where data lives, and the measurements behind the choice.
 3. [docs/design/02-open-questions.md](docs/design/02-open-questions.md): what is not decided yet.
+4. [docs/design/03-deployment.md](docs/design/03-deployment.md): the development compose file, and what the chart must do when it is written.
 
 ## Licence
 

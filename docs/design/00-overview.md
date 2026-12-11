@@ -17,9 +17,8 @@ Everything in Odin is open source under the Apache License 2.0.
 
 ## 2. What Odin is not
 
-- Odin does not serve many tenants. A later, closed product (iRaven) will manage many Odin tenants. Odin's design must not block that, and does nothing else for it now.
+- Odin does not serve many tenants. One installation is one tenant. Every table and every path still carries the tenant's identity, so that this can change later without a new design.
 - Payments by a tenant's users are not in this version.
-- iRaven v0 is a source to take code from. It is not kept, copied whole or depended on.
 
 ## 3. Products and services
 

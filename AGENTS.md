@@ -13,7 +13,6 @@ This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repo
 - Settings that can change live in Odin. Only what a service needs to start is in a Kubernetes Secret.
 - A secret is never printed, logged or committed.
 - A write may be sent twice. Every write is safe to repeat.
-- iRaven v0 (`IRaven`, on GitLab) is a source to read and take code from. Nothing here depends on it.
 - English only in files. No em dashes. No attribution or tool signatures in commits, code or documents.
 - One branch, `main`. No feature branches, no history rewrite, no force push.
 - Never claim a test ran or passed unless it did. Say what was not exercised.
