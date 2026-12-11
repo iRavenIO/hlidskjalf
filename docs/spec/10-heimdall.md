@@ -13,7 +13,7 @@ Heimdall does:
 - the role of a standard OpenID Connect provider, so that any client library can sign users in;
 - members of the panel, four fixed roles, invitations;
 - groups of users and custom attributes on a user;
-- keys for the tenant's servers.
+- keys for the tenant's servers, and a user's own keys.
 
 Heimdall does not:
 
@@ -129,6 +129,7 @@ A deleted user keeps the row with `status = deleted`, `email`, `email_norm` and 
 | `name` | TEXT | |
 | `hash` | TEXT, unique | hex SHA-256 of the whole key string |
 | `hint` | TEXT | the last four characters, for display |
+| `owner_user` | TEXT, null | set for a user's own key (section 6.12); null for an installation key |
 | `scopes` | TEXT | a JSON list; section 7.3 |
 | `expires_at` | INTEGER, null | |
 | `created_by`, `created_at` | | |
@@ -195,8 +196,10 @@ Issued on the OpenID Connect routes when the scope `openid` is asked. Claims: `i
 The cache entry `heimdall:key:<hash>`:
 
 ```json
-{ "key_id": "key_...", "scopes": ["huginn.call", "act_for_user"], "expires_at": null }
+{ "key_id": "key_...", "user": null, "scopes": ["huginn.call", "act_for_user"], "expires_at": null }
 ```
+
+`user` is the owner of a user's own key, else null. A call with such a key is that user's call: the service sets `user` in the context and fills `groups` from the record's `groups` field, which Heimdall keeps up to date for such keys.
 
 Written when a key is made. Deleted when it is revoked. The service `keys` checks every 60 seconds that each key of `heimdall_key` that is neither revoked nor expired has its entry, and writes the missing ones, so that a lost cache heals by itself.
 
@@ -300,6 +303,13 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 - Deletion revokes every session, removes the password, identities, passkeys, time-based code and group memberships, blanks the row (section 4.1) and publishes `odin.heimdall.user.deleted`, on which every other product removes that user's data.
 - `GET /heimdall/v1/me/export` answers with the user's own record, identities (provider and date only), passkey names, groups and attributes.
 
+### 6.12 A user's own keys
+
+- While `heimdall.keys.user_keys` is on, a signed-in user may make keys for themselves: `GET`, `POST /heimdall/v1/me/keys`, `DELETE /heimdall/v1/me/keys/{id}`. At most 10 per user.
+- Such a key acts as its owner and nobody else. It may hold only the scopes other products mark as allowed for a user's key (`30-huginn.md`: `huginn.call`). It never holds `act_for_user` or any scope of Heimdall.
+- It stops working when its owner is suspended or deleted: Heimdall removes the published records of that user's keys.
+- A member with `heimdall.users.write` may list and revoke a user's keys, never see their secrets.
+
 ## 7. Permissions
 
 ### 7.1 Routes and who may call them
@@ -345,6 +355,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 | `POST /heimdall/v1/me/totp`, `POST .../confirm`, `DELETE` | |
 | `GET`, `DELETE /heimdall/v1/me/identities[/{id}]` | the last way to sign in cannot be removed |
 | `GET`, `DELETE /heimdall/v1/me/sessions[/{id}]` | |
+| `GET`, `POST`, `DELETE /heimdall/v1/me/keys[/{id}]` | section 6.12 |
 | `GET /heimdall/v1/me/export`, `DELETE /heimdall/v1/me` | section 6.11 |
 
 **The panel (members, keys)**
@@ -430,6 +441,7 @@ Listened to: `odin.odin.setting.changed` for Heimdall's own settings.
 | `heimdall.session.max_days` | number | 30 | 1 to 365 |
 | `heimdall.session.idle_days` | number | 14 | 1 to `max_days` |
 | `heimdall.invite.days` | number | 7 | 1 to 30 |
+| `heimdall.keys.user_keys` | bool | true | |
 
 At least one first factor must stay on. The setting that would switch the last one off is refused (`409 last_signin_method`).
 
@@ -497,6 +509,7 @@ Each task follows `00-foundations.md` section 14. All are in the repository `hei
 | H.8 | Users, groups and attributes for the panel; attributes in the token | 6.9, 5.1 | a token over 4096 bytes drops `attrs`; a user cannot write their own attributes |
 | H.9 | Members, invitations, the first owner, the transfer | 6.10, 7.2 | every cell of 7.2 is tested; the first-owner route works once; an admin cannot touch the owner |
 | H.10 | Keys and the published key record | 5.4, 7.3 | a revoked key is refused by `credential` within 5 seconds; an emptied cache is refilled within 60 seconds; a forbidden scope is refused |
+| H.10b | A user's own keys | 6.12, 5.4 | a user's key acts only as that user; suspending the user stops the key within 5 seconds; a forbidden scope is refused |
 | H.11 | Clients | 4.1, 7.1 | a first-party client cannot be deleted; a secret is shown once |
 | H.12 | The failure table | 11 | each row is reproduced in a test by stopping the store named |
 

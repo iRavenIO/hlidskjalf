@@ -29,6 +29,7 @@ This repository holds the design, the shared rules and the compose file for deve
 5. [docs/spec/00-foundations.md](docs/spec/00-foundations.md): the rules every product follows.
 6. [docs/spec/10-heimdall.md](docs/spec/10-heimdall.md): sign-in, members and keys.
 7. [docs/spec/20-odin.md](docs/spec/20-odin.md): the key service, settings, the installer, events, webhooks, alerts and mail.
+8. [docs/spec/30-huginn.md](docs/spec/30-huginn.md): the model gateway, policies, ceilings, rules, guards, the response cache and usage.
 
 ## Licence
 

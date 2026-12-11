@@ -2,7 +2,7 @@
 
 The product Odin is the core of an installation: the key service every secret is sealed with, the settings of every product, the installer, the record of what happened, calls to the tenant's server, alerts, and mail.
 
-It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 16 lists what the designer chose alone and the owner may change.
+It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 17 lists what the designer chose alone and the owner may change.
 
 ## 1. Goal and limits
 
