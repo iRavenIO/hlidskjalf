@@ -24,7 +24,9 @@ Two more rules hold everywhere:
 A release of Odin has a number `major.minor.patch`. All products of one release carry the same number and are deployed together.
 
 - A **patch** changes no form of anything stored. Patches may be skipped and may be rolled back by deploying the older patch.
-- A **minor** or **major** release may change forms. It is a step in the sense of section 1.
+- A release that holds any migration (a new file under `migrations/`, a new form number of a record, a message or an object) **must raise the minor number** and start its patch at 0 or later: after 0.1.6 it is 0.2.x, never 0.1.7. So the minor number alone says whether stored forms changed, and from 0.1.6 an installation may go straight to 0.2.3.
+- A check in every product's build compares the migrations and form numbers with those of the last tag of the same minor, and fails a patch that adds one.
+- A **major** release is a minor step that also drops support the release notes name. It is a step in the sense of section 1 like any minor.
 
 **Upgrades go one release at a time.** From 1.2 the only way up is 1.3 (any patch of it), then 1.4. A major release follows the last minor of the one before: from 1.9 to 2.0. The release notes of a major name that last minor.
 
@@ -145,6 +147,7 @@ A shared space has a template too and follows the same steps. It is migrated at 
 | # | Task | Where | Done when |
 |---|---|---|---|
 | X.1 | The installed version, the check at the start of every service | `odin` (shared package) | a service of release N+2 refuses to start on an installation at N; N+1 starts |
+| X.1b | The build check that a release with a migration raises the minor number | each product | a patch tag with a new migration file fails the build |
 | X.2 | The upgrade job: check, backup, expand, wait for the roll, finishing work, finish | `odin` | each step is safe to run twice; a skipped release is refused before anything changes; a failed step raises the alert |
 | X.3 | The runner of rqlite migrations | `odin` (shared package) | as `docs/design/01-small-data.md` section 2.2 |
 | X.4 | The runner of ClickHouse migrations | `odin` (shared package) | a migration sent twice changes nothing; the record of numbers is right |
