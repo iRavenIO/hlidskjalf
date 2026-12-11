@@ -520,6 +520,7 @@ Each task's full card (needs, files, steps, tests by name) is in `11-heimdall-bu
 | H.10b | A user's own keys | 6.12, 5.4 | a user's key acts only as that user; suspending the user stops the key within 5 seconds; a forbidden scope is refused |
 | H.11 | Clients | 4.1, 7.1 | a first-party client cannot be deleted; a secret is shown once |
 | H.12 | The failure table | 11 | each row is reproduced in a test by stopping the store named |
+| H.13 | Bundled tools (Grafana, the key service's page) sign in through Heimdall | `11-heimdall-build.md` section 12 | a user without a role is refused at a tool client; a removed role ends access at the next renewal; the identity token carries the role |
 
 Stop and ask the owner if a task would need a table of another product, a call to another product's service, or a secret in a log or a message.
 

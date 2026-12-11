@@ -150,6 +150,8 @@ Each repository holds a README that gets a programmer to a first traced model ca
 
 ## 8. Tasks
 
+Each task's full card is in `86-sdk-build.md`.
+
 | # | Task | Where | Done when |
 |---|---|---|---|
 | K.1 | The generator setup and the build check | each | a changed description without regenerated code fails the build |

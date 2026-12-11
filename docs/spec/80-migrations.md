@@ -144,6 +144,8 @@ A shared space has a template too and follows the same steps. It is migrated at 
 
 ## 8. Tasks
 
+Each task's full card, with the exact package, job, steps and routes, is in `81-migrations-build.md`.
+
 | # | Task | Where | Done when |
 |---|---|---|---|
 | X.1 | The installed version, the check at the start of every service | `odin` (shared package) | a service of release N+2 refuses to start on an installation at N; N+1 starts |

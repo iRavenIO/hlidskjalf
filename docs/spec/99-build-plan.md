@@ -6,7 +6,7 @@ The tasks themselves are defined at the end of each specification. This file onl
 
 ## 1. Rules for whoever builds
 
-1. Read `AGENTS.md` and `00-foundations.md` first, then the specification of the task, then the sections the task names under "Read".
+1. Read `AGENTS.md`, `00-foundations.md` and `01-engineering.md` first, then the specification of the task and its build file (the file whose number is one higher: `10` and `11`, `20` and `21`, and so on), then the sections the task names under "Read". The task's card in the build file is the work order.
 2. One task is one commit in the repository the task names: the code, its tests, and the lines of the product's `openapi.yaml` it makes true. Push after each.
 3. A task is done when its "Done when" is true and was run. Say what was run and what was not. Never claim a test that did not run.
 4. The tests every service owes (`00-foundations.md` section 13) are part of every task that adds a route, a write or a consumer.

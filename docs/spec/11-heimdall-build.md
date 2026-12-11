@@ -417,6 +417,15 @@ Every write that changes a provider or a client publishes `odin.heimdall.config.
 
 Each card follows `01-engineering.md` section 9. "Done when" always includes `make check` and `make test`; only what is added is written.
 
+### H.0 The shared packages
+- **Needs:** X.3 and X.4 are part of it (the package `migrate`).
+- **Read:** `00-foundations.md` whole; `01-engineering.md` sections 2 to 7. Section 5 there gives every package's functions; they are built as written.
+- **Files (repository `odin`):** `go.mod`, `Makefile`, `pkg/ids`, `pkg/errs`, `pkg/logx`, `pkg/httpx`, `pkg/credential`, `pkg/authz`, `pkg/rq`, `pkg/migrate`, `pkg/cache`, `pkg/queue`, `pkg/ch`, `pkg/blob`, `pkg/settings` (the stand-in that answers defaults, replaced in O.3), `pkg/testkit`. `pkg/sealer` is O.1.
+- **Do:** one package at a time, in the order above, each with its tests before the next.
+- **Tests:** per package, one test per rule of its section in `01-engineering.md`, named after the rule. Among them: `ids`: `TestNew_PrefixAndLength`, `TestParse_RefusesWrongPrefix`. `errs`: `TestRegister_TwiceSameCodePanics`, `TestWrite_Shape`. `httpx`: `TestIdempotency_SameKeySameAnswer`, `TestIdempotency_SameKeyOtherBody_409`, `TestCursor_RoundTrip_Opaque`, `TestRequestId_EchoedAndMade`, `TestOrigin_CheckedOnCookieRoutes`, `TestNotInstalled_503_ExceptMarkedRoutes`. `credential`: `TestToken_WrongSignature`, `TestToken_Expired`, `TestToken_WrongIssuerOrAudience`, `TestToken_RevokedSessionOrUser`, `TestKey_UnknownRevokedExpired`, `TestKey_ActForUser_NeedsScope`, `TestTenant_NeverFromACallerField`. `authz`: `TestRule_DecisionOrder`. `rq`: `TestExec_RepeatSafe`, `TestRead_Levels`, `TestNoLeader_StoreUnavailable` (integration). `migrate`: `TestTwice_Same`, `TestTwoRunners_OneApplies` (integration), `TestChangedFile_Refused`. `cache`: `TestKey_Prefix`, `TestScript_KeysInOneSlot`. `queue`: `TestPublish_DedupeId`, `TestConsume_RedeliveredUntilAck` (integration), `TestEnvelope_Shape`. `logx`: `TestRedacts_NamedFields`, `TestNeverLogsAuthorizationHeader`. `testkit`: `TestFakes_BehaveAsReal` for the rules the fakes copy.
+- **Done when:** `make check` and `make test` pass in `odin`; `make itest` passes against the stack, or is reported as not run.
+- **Stop if:** a rule of `00-foundations.md` and a signature of `01-engineering.md` disagree.
+
 ### H.1 The skeleton and the tables
 - **Needs:** H.0, X.3.
 - **Read:** `01-engineering.md` sections 3 to 7; this file sections 1 and 2.

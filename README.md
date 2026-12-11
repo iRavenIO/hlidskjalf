@@ -43,9 +43,11 @@ This repository holds the design, the shared rules and the compose file for deve
 19. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
 20. [docs/spec/71-draupnir-build.md](docs/spec/71-draupnir-build.md): the portal's pages, the safe's sections and task cards in full.
 21. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
-22. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
-23. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
-24. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
+22. [docs/spec/81-migrations-build.md](docs/spec/81-migrations-build.md): the version package, the upgrade job, template versions and their task cards in full.
+23. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
+24. [docs/spec/86-sdk-build.md](docs/spec/86-sdk-build.md): the libraries' layout, generators, shared scenarios and task cards in full.
+25. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
+26. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
 
 ## Licence
 

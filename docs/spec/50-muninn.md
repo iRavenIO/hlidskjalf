@@ -360,6 +360,7 @@ Besides those of sections 6.5, 8 and 9:
 | `muninn.embed.name` | text | unset | a name of Huginn |
 | `muninn.embed.key` | secret | unset | |
 | `muninn.store.conditional_writes` | bool | set by the installer's test | |
+| `muninn.templates.catchup_per_second` | number | 20 | 1 to 1000 |
 
 ## 18. Failure and error codes
 
