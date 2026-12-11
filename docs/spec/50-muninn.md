@@ -49,7 +49,7 @@ One program, `muninn`, with three run modes.
 
 | Path prefix | Service |
 |---|---|
-| `/muninn/v1/spaces`, `/muninn/v1/spaces/{space}/files`, `.../commits`, `.../changes`, `.../refs`, `.../access`, `/muninn/v1/admin/` | store |
+| `/muninn/v1/spaces`, `/muninn/v1/views`, `/muninn/v1/spaces/{space}/files`, `.../commits`, `.../changes`, `.../refs`, `.../access`, `/muninn/v1/admin/` | store |
 | `/muninn/v1/spaces/{space}/sql`, `.../collections`, `.../search`, `.../memory` | data |
 
 In a path, `{space}` is `me` (the caller's own user space), a user's id (that user's space) or a shared space's id.
@@ -116,7 +116,7 @@ Everything of a space is under one prefix of the object store: `<tenant>/muninn/
 3. Every other object of the space is encrypted with a key derived from the space key and the object's name (HKDF-SHA-256), with AES-256-GCM in pieces of 1 MiB, each piece bound to its number and to the object's name, so that pieces cannot be moved, dropped or put under another name unseen.
 4. Names in the store are ids and numbers. A file's path is inside the encrypted commits and snapshots, never in an object's name.
 5. Removing the object `space` makes the rest unreadable. A space is deleted by removing `space` first and the other objects after.
-6. If the key service is down, a space that no copy holds open cannot be opened: `503 keys_unavailable`.
+6. If the key service is down, a space that no copy holds open cannot be opened: `503 key_service_unavailable`.
 
 Because the server encrypts, the bytes of a file pass through Muninn. A caller never gets an address of the object store.
 
@@ -331,7 +331,7 @@ Key scopes: `muninn.user`, `muninn.shared.read`, `muninn.shared.write`. A user's
 
 - **rqlite:** `muninn_shared_space`, `muninn_template`, `muninn_view`, `muninn_access_request` (`id`, `user`, `member`, `reason`, `state`, `asked_at`, `answered_at`, `until`).
 - **Cache:** `muninn:head:<space>` (the newest commit), `muninn:commit:<space>` (the lock of section 6.2), `muninn:grant:<user>:<member>` (a consent, with its life), `muninn:size:<space>` (bytes and files, rebuilt from the state when missing), `muninn:embed:queue` positions.
-- **ClickHouse:** none. Muninn works without the trace store.
+- **ClickHouse:** none. Muninn does not use the trace store.
 
 ## 16. The queue
 
@@ -362,7 +362,7 @@ Besides those of sections 6.5, 8 and 9:
 | If | Then |
 |---|---|
 | The object store is down | `503 store_unavailable` on everything |
-| The key service is down | spaces already held open go on until their hold ends; others answer `503 keys_unavailable` |
+| The key service is down | spaces already held open go on until their hold ends; others answer `503 key_service_unavailable` |
 | The cache is emptied | consents end; sizes are rebuilt; with the lock of section 6.2 in use, writes wait until the cache answers |
 | The queue is down | writes are accepted; the index follows by listing when it returns |
 | The index service is behind | search answers with an older commit number; the alert `muninn.index.behind` after 5 minutes |
@@ -382,7 +382,7 @@ Besides those of sections 6.5, 8 and 9:
 | `embed_unavailable` | 409 | the action needs the embedding name |
 | `consent_needed` | 403 | section 5.2 |
 | `content_closed` | 403 | `muninn.members.access` is `never` |
-| `keys_unavailable`, `store_unavailable` | 503 | |
+| `key_service_unavailable`, `store_unavailable` | 503 | `90-errors.md` |
 
 ## 19. Tasks
 

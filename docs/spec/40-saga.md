@@ -46,7 +46,7 @@ One program, `saga`, with three run modes.
 | Path prefix | Service |
 |---|---|
 | `/saga/v1/spans`, `/saga/v1/otlp/`, `/saga/v1/scores`, `/saga/v1/media` (`POST`) | ingest |
-| `/saga/v1/traces`, `/saga/v1/sessions`, `/saga/v1/users`, `/saga/v1/search`, `/saga/v1/media` (`GET`), `/saga/v1/views`, `/saga/v1/live`, `/saga/v1/export`, `/saga/v1/alert-rules`, `/saga/v1/masks`, `/saga/shared/`, `/saga/v1/prompts/` (`GET` by name) | query |
+| `/saga/v1/overview`, `/saga/v1/traces`, `/saga/v1/sessions`, `/saga/v1/users`, `/saga/v1/search`, `/saga/v1/media` (`GET`), `/saga/v1/views`, `/saga/v1/live`, `/saga/v1/export`, `/saga/v1/alert-rules`, `/saga/v1/masks`, `/saga/shared/`, `/saga/v1/prompts/` (`GET` by name) | query |
 | `/saga/v1/score-configs`, `/saga/v1/review-queues`, `/saga/v1/datasets`, `/saga/v1/experiments`, `/saga/v1/judges`, `/saga/v1/admin/prompts` | evals |
 
 ## 4. Ids
@@ -300,7 +300,7 @@ Free dashboards are Grafana's, as a separate, unchanged service the chart may ad
 
 Published by Saga: `odin.saga.settings.declared`; `odin.saga.alert.raised` and `.cleared` (keys: `saga.rule.<id>`, `saga.evals.budget`, `saga.ingest.behind`, `saga.ingest.dropped`); `odin.saga.experiment.finished`; `odin.saga.share.created` and `.ended`; `odin.saga.export.made`.
 
-Listened to: the command `odin.cmd.saga.trace`; `odin.odin.setting.changed`; `odin.heimdall.user.deleted`, on which the content, the media and the `user` of every span of that user are removed, and that user's scores of the source `user`.
+Listened to: the command `odin.cmd.saga.trace`; `odin.odin.setting.changed`; `odin.heimdall.group.deleted` (the group leaves the filters of review queues); `odin.heimdall.user.deleted`, on which the content, the media and the `user` of every span of that user are removed, and that user's scores of the source `user`.
 
 ## 15. Settings
 
@@ -321,7 +321,7 @@ Listened to: the command `odin.cmd.saga.trace`; `odin.odin.setting.changed`; `od
 
 | If | Then |
 |---|---|
-| ClickHouse is down or absent | traces wait in the queue up to 24 hours, then are dropped and counted (`saga.ingest.dropped`); reading answers `503 store_unavailable`; calls to models are unaffected |
+| ClickHouse is down | traces wait in the queue up to 24 hours, then are dropped and counted (`saga.ingest.dropped`); reading answers `503 store_unavailable`; calls to models are unaffected |
 | The ingest service is behind | the alert `saga.ingest.behind` when the oldest waiting trace is older than 5 minutes; more copies of the service catch up |
 | The queue is down | the gateway drops traces and counts them; calls are unaffected |
 | The object store is down | media are not kept; the trace is written with a note in `cut` |
@@ -332,7 +332,7 @@ Listened to: the command `odin.cmd.saga.trace`; `odin.odin.setting.changed`; `od
 
 | Code | Status | Meaning |
 |---|---|---|
-| `store_unavailable` | 503 | the trace store |
+| `store_unavailable` | 503 | `90-errors.md`; here the trace store |
 | `trace_not_found` | 404 | also for a trace the caller may not see, and for an ended link |
 | `content_not_kept` | 409 | the action needs content and the level is `facts` |
 | `evals_key_missing` | 409 | section 11.1 |

@@ -424,7 +424,9 @@ Published by Huginn (`data` holds ids and numbers, never content):
 | `odin.huginn.meter.corrected` | section 7.6 |
 | `odin.huginn.alert.raised`, `.cleared` | keys: `huginn.ceiling.warn`, `huginn.ceiling.reached`, `huginn.route.unhealthy`, `huginn.model.unavailable`, `huginn.provider.auth`, `huginn.price.missing`, `huginn.catalogue.large`, `huginn.meter.rebuilding` |
 
-Listened to: `odin.odin.setting.changed`; `odin.heimdall.user.deleted` (remove the user's ceilings, limits, cache entries, files and jobs; usage rows keep the id, which now names a deleted user); `odin.heimdall.key.revoked` (remove that key's ceilings and limits).
+Listened to: `odin.odin.setting.changed`; `odin.heimdall.user.deleted` (remove the user's ceilings, limits, cache entries, files and jobs; usage rows keep the id, which now names a deleted user); `odin.heimdall.key.revoked` (remove that key's ceilings and limits); `odin.heimdall.group.deleted` (remove that group's ceilings and limits, and take it out of every name's `visible_to`).
+
+Sent: the command `odin.cmd.saga.trace` after each call (`40-saga.md` section 5.2), unless the caller asked for `odin-trace: off`.
 
 ## 14. Settings
 

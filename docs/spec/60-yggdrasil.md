@@ -154,7 +154,7 @@ Every component:
 
 ## 6. The shell
 
-- **Sidebar**, grouped by product: Home; Access (Heimdall); Models (Huginn); Traces and Quality (Saga); Data (Muninn); Platform (Odin). A product that is off (Saga without a trace store) shows one entry that says why and links to Resources.
+- **Sidebar**, grouped by product: Home; Access (Heimdall); Models (Huginn); Traces and Quality (Saga); Data (Muninn); Platform (Odin). A product that is down shows a banner on its pages (section 8).
 - **Top bar**: the installation's logo and name, the command menu, the bell of open alerts, the theme, the member's menu (my account in the portal, sign out).
 - **Banners** under the top bar for states of the whole installation: an open critical alert, counters being rebuilt (`huginn.meter.rebuilding`), an unset evaluation key.
 
@@ -166,7 +166,7 @@ Paths are under `/console`. "Reads" names the permission that shows the page.
 
 | Page | Path | Shows |
 |---|---|---|
-| Overview | `/` | calls, cost, error rate and latency over a chosen time (`GET /saga/v1/overview`, or usage sums from Huginn when Saga is off); open alerts; the newest events; ceilings near their limit |
+| Overview | `/` | calls, cost, error rate and latency over a chosen time (`GET /saga/v1/overview`); open alerts; the newest events; ceilings near their limit |
 | First call | `/start` | steps with code to copy, in curl, Python and TypeScript: make a key, call a name, see the trace |
 | Alerts | `/alerts` | `odin.alerts.read`; open and past alerts, acknowledge |
 

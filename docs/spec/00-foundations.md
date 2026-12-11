@@ -105,7 +105,7 @@ The shared middleware reads the published entry `odin:install` (`20-odin.md` sec
   ```json
   { "error": { "code": "ceiling_reached", "message": "plain words", "request_id": "rqs_...", "details": {} } }
   ```
-  One code has one status and one meaning everywhere. The union of all codes is `90-errors.md`; each product's specification lists its own. A handler never invents a code.
+  One code has one status and one meaning everywhere. The union of all codes, and the codes every product shares, are in `90-errors.md`; each product's specification lists its own. A handler never invents a code.
 - **Creating things** accepts the header `Idempotency-Key`. The same key with the same body within 24 hours returns the first answer. The same key with another body answers `409 idempotency_conflict`. An answer with status 429 or 5xx is never kept. First answers are kept in the cache, per caller.
 - **Every write to rqlite is safe to send twice** (`docs/design/01-small-data.md`, section 2.1). A create uses an id the service made before the first attempt, so a repeat meets the same primary key.
 - **Lists** are paged: the request takes `cursor` (opaque) and `limit` (default 50, most 200). The answer has the list under the name its specification gives and `next_cursor`, a string or `null`.

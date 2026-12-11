@@ -48,7 +48,7 @@ Everything a setting can do is in sections 4 and 6.
 - The language is chosen in this order: the user's own choice (kept in their profile), the browser's languages, the installation's default.
 - An installation adds a language by adding a file and naming it in `odin.portal.languages`.
 - Dates, numbers and money follow the language through the browser's `Intl`.
-- The mail templates exist once per language: `mail/<language>/<mail>.html` and `.txt`. A mail is sent in the user's language, else the default.
+- The mail templates exist once per language: `mail/<language>/<mail>.html` and `.txt`. A mail is sent in the user's language, else the default (`20-odin.md` section 10). The container serves them at `/_mail/`, an address the entry never exposes.
 
 ## 4. The portal's settings
 

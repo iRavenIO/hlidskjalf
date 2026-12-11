@@ -155,8 +155,8 @@ While the state is not `installed`, every service of every product answers `503 
 | 2 | The base address answers from outside | yes | `POST /odin/v1/install/check-address` |
 | 3 | The key service: a value is sealed and opened; the warning of section 4 point 7 is ticked | yes | `POST /odin/v1/resources/key-service/test` |
 | 4 | Object store | yes | section 6.1 |
-| 5 | Trace store | no; without it Saga is off | section 6.1 |
-| 5b | Whether the content of calls is kept: `facts` or `content`, with one line that says what each means. Asked only when step 5 is done; no choice is made for the owner | yes, when step 5 is done | the setting `saga.capture` (`40-saga.md` section 5.1) |
+| 5 | Trace store | yes: Huginn's record of usage, Saga's traces and the record of events live in it | section 6.1 |
+| 5b | Whether the content of calls is kept: `facts` or `content`, with one line that says what each means. No choice is made for the owner | yes | the setting `saga.capture` (`40-saga.md` section 5.1) |
 | 6 | Mail | no; without it the mail ways of sign-in are off | section 6.1 |
 | 7 | The installation's name, logo and colour | yes | settings `odin.brand.*` |
 | 8 | A first model provider | no | Huginn's routes |
@@ -177,7 +177,7 @@ The pages are in Yggdrasil. After the installation the same resource steps are t
 1. The events service follows every subject under `odin.` except the commands (`odin.cmd.>`) and writes one row per message to ClickHouse, table `odin.event`: `id`, `at`, `type`, `product`, `actor_kind`, `actor_id`, `data` (JSON).
 2. It keeps the last id it wrote per subject, so that a repeat is written once.
 3. Rows are kept `odin.events.keep_days` (default 400).
-4. Without a trace store the record is off, and the panel says so. Webhooks and alerts still work.
+4. While the trace store is down the record waits in the queue; webhooks and alerts still work.
 
 | Route | Permission | Does |
 |---|---|---|
@@ -229,6 +229,8 @@ Any product asks for a mail by publishing the command `odin.cmd.mail.send`:
   "expires_at": "..." }
 ```
 
+The language of a mail is the user's `locale` from Heimdall's published mail record, or the field `lang` of the request for an address that is not yet a user's, or `odin.portal.default_language`.
+
 `to` is either `{"user": "usr_..."}` or `{"address_sealed": "..."}`, the address sealed with `odin-mail-address` (for an address that is not yet a user's: a registration, an invitation, a change of address). The plain address is never in a message.
 
 The stream of this subject keeps a message at most one hour and is the only place a mail's `data` rests. A request past `expires_at` is dropped.
@@ -236,7 +238,7 @@ The stream of this subject keeps a message at most one hour and is the only plac
 ### 10.2 Templates
 
 - A template's name is `<front end>/<mail>`. The front end is `draupnir` (mail to users) or `yggdrasil` (mail to members).
-- Each front end serves its templates on an address inside the installation that the entry never exposes: `GET /_mail/<mail>` answers `{"subject": "...", "html": "...", "text": "..."}`. The mail service keeps an answer in memory and asks again with `If-None-Match`.
+- Each front end serves its templates on an address inside the installation that the entry never exposes: `GET /_mail/<mail>?lang=<tag>` answers, in that language or else in the front end's default, `{"subject": "...", "html": "...", "text": "..."}`. The mail service keeps an answer in memory and asks again with `If-None-Match`.
 - A template only places variables: `{{name}}`. There is no logic. A value is escaped for HTML in `html` and placed as it is in `subject` and `text`. A line break in a value is removed from `subject`.
 - Every template also receives `brand_name`, `brand_logo_url`, `brand_color` and `base_url`.
 - The mail service holds, for each mail, the list of variables that must appear and a built-in plain text. If the template cannot be fetched, is not valid, or lacks a required variable in both `html` and `text`, the built-in text is sent instead and the alert `odin.mail.template_broken` is raised. A mail is never lost to a broken template.
@@ -316,7 +318,7 @@ Listened to: every `odin.<product>.settings.declared`; every subject for the rec
 | rqlite has no leader | settings cannot be written; every service keeps its present settings |
 | The cache is emptied | settings entries and the install state are rewritten within 60 seconds; services keep their present settings meanwhile |
 | The queue is down | no setting change is announced (the 60-second read still applies it); events, webhooks and mail wait and are not lost while the queue's own storage holds |
-| The trace store is down or absent | the record of events is off; webhooks and alerts work |
+| The trace store is down | the record of events waits in the queue (kept 14 days); webhooks and alerts work |
 | Mail is not set up | a mail request is dropped and counted; the panel says mail is off |
 | A front end does not answer `/_mail/` | the built-in plain text is sent |
 
@@ -345,7 +347,7 @@ All in the repository `odin`. O.0 is H.0 of `10-heimdall.md` (the shared package
 | O.3 | The shared package `settings` (replaces H.0's stand-in): start, follow, re-read | 5.5 | a change reaches a running service within 2 seconds; with the queue stopped, within 60; with the cache emptied, the service keeps its values |
 | O.4 | Resources and `netguard` | 6.1 | each resource's test passes against `dev/compose.yaml` and fails with the right `cause` for each wrong value; a loopback address is refused |
 | O.5 | The installer: states, the setup code, the steps, `not_installed` in the shared middleware | 6.2 | a fresh installation refuses every other route; the code works once; finish refuses while a required step is missing |
-| O.6 | The record of events | 7 | every subject is written once even when delivered twice; without a trace store the service runs and says the record is off |
+| O.6 | The record of events | 7 | every subject is written once even when delivered twice; with the trace store stopped the service runs and nothing is lost when it returns |
 | O.7 | Webhooks | 8 | the signature verifies in a test receiver; the retry times are followed; three days of failure switch the endpoint off and raise the alert |
 | O.8 | Alerts | 9 | a repeated raise is not delivered twice; a clear closes; the mail goes to the roles set |
 | O.9 | The mail service | 10 | each template of 10.2 is sent through the dev mail catcher; a template without its required variable falls back and raises the alert; the same request sent twice arrives once; no address is in any log or event |
@@ -361,7 +363,7 @@ Stop and ask the owner if a task would put a key, a password or an address in a 
 4. Changing a resource is the owner's alone.
 5. The installer's setup code.
 6. The webhook retry times and the limits.
-7. The record of events lives in the trace store, so it is off when there is none.
+7. The record of events lives in the trace store.
 
 ## 18. Later
 

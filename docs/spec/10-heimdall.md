@@ -72,6 +72,7 @@ Every table also has `tenant_id TEXT NOT NULL`; it is left out below. Times are 
 | `email_norm` | TEXT, unique | NFC, lower case |
 | `email_verified_at` | INTEGER, null | |
 | `display_name` | TEXT | not unique; at most 100 characters |
+| `locale` | TEXT, null | the user's language, as a BCP 47 tag; set from the portal; null means the installation's default |
 | `status` | TEXT | `active`, `suspended` or `deleted` |
 | `attributes` | TEXT | a JSON object; at most 4096 bytes; section 6.9 |
 | `created_at`, `updated_at`, `last_signin_at` | INTEGER | `last_signin_at` is written at most once an hour per user |
@@ -205,7 +206,7 @@ Written when a key is made. Deleted when it is revoked. The service `keys` check
 
 ### 5.5 The published mail record
 
-The cache entry `heimdall:mail:<user id>`: the user's address, sealed with the key `odin-mail-address`, which Heimdall may only encrypt with and only Odin's mail service may open. Written when a user is made or the address changes, removed when the user is deleted, and checked every 60 seconds like the key record. It lets the mail service reach a user by id, so that no message carries an address.
+The cache entry `heimdall:mail:<user id>`: the user's `locale`, and the user's address, sealed with the key `odin-mail-address`, which Heimdall may only encrypt with and only Odin's mail service may open. Written when a user is made or the address changes, removed when the user is deleted, and checked every 60 seconds like the key record. It lets the mail service reach a user by id, so that no message carries an address.
 
 ## 6. Flows and rules
 
@@ -348,7 +349,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 
 | Route | Does |
 |---|---|
-| `GET /heimdall/v1/me`, `PATCH /heimdall/v1/me` | reads; changes the display name |
+| `GET /heimdall/v1/me`, `PATCH /heimdall/v1/me` | reads; changes the display name and the language |
 | `POST /heimdall/v1/me/password` | changes the password |
 | `POST /heimdall/v1/me/email` | starts a change of address; it takes effect when the new address is proved |
 | `GET`, `POST`, `DELETE /heimdall/v1/me/passkeys[/{id}]` | |
@@ -415,6 +416,7 @@ Published by Heimdall. `data` holds ids only.
 | `odin.heimdall.user.deleted` | section 6.11 | `user` |
 | `odin.heimdall.user.signed_in` | a session is made | `user`, `session`, `client`, `amr` |
 | `odin.heimdall.signin.failed` | a first or second factor fails | `reason`; `user` if known |
+| `odin.heimdall.group.deleted` | a group is removed | `group` |
 | `odin.heimdall.session.revoked` | one or all sessions of a user end | `user`, `sessions` |
 | `odin.heimdall.member.changed` | a role is given, changed or removed | `user`, `role` (empty when removed), `by` |
 | `odin.heimdall.key.created`, `.revoked` | | `key`, `by` |
