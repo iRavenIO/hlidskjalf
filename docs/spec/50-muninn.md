@@ -4,6 +4,8 @@ Muninn keeps data: for each user a space of files that only that user's key open
 
 It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 20 lists what the designer chose alone and the owner may change.
 
+The exact object formats, the commit algorithm, the state, requests, answers and task cards are in `51-muninn-build.md`. A builder reads both.
+
 ## 1. Goal and limits
 
 Muninn does:
@@ -105,15 +107,15 @@ Everything of a space is under one prefix of the object store: `<tenant>/muninn/
 |---|---|
 | `space` | the header: kind, owner, the time of making, the template and the template version the space has reached (a hint; the truth is in the commits), a mark if a migration failed, and the **space key** sealed by the key service |
 | `log/<number, 12 digits>` | one commit |
-| `snap/<number>` | the state of the space after that commit: an SQLite file of the tree |
-| `v/<file id>/<version>` | the bytes of one version of one file |
+| `snap/<number>` | the state of the space after that commit: the tree as compressed JSON lines |
+| `v/<file id>/<version>-<random>` | the bytes of one version of one file. The random ending keeps two writers that start from one base from writing the same name |
 | `access/...` | section 5.4 |
 
 ### 6.1 Encryption
 
 1. When a space is made, the store service asks the key service for 32 random bytes sealed under the transit key `odin-muninn-spaces`, with the space's prefix as the context. The sealed bytes go into `space`; that is the space key.
 2. To work on a space, a service asks the key service to open the space key and holds it in memory for at most `muninn.keys.hold_seconds` (default 300).
-3. Every other object of the space is encrypted with a key derived from the space key and the object's name (HKDF-SHA-256), with AES-256-GCM in pieces of 1 MiB, each piece bound to its number and to the object's name, so that pieces cannot be moved, dropped or put under another name unseen.
+3. Every other object of the space is encrypted with a key derived from the space key, the object's name and a random salt kept at the object's start (HKDF-SHA-256), with AES-256-GCM in pieces of 1 MiB, each piece bound to its number and to the object's name, so that pieces cannot be moved, dropped or put under another name unseen.
 4. Names in the store are ids and numbers. A file's path is inside the encrypted commits and snapshots, never in an object's name.
 5. Removing the object `space` makes the rest unreadable. A space is deleted by removing `space` first and the other objects after.
 6. If the key service is down, a space that no copy holds open cannot be opened: `503 key_service_unavailable`.
@@ -130,7 +132,7 @@ A commit is the only way a space changes. Its body:
 **Accepting a write** (the compare-and-swap):
 
 1. The caller sends the change with `base`: the version of the file it started from (0 for a new file), or for a commit of several files, a base for each.
-2. The service writes the new version's bytes as `v/<file id>/<base + 1>`.
+2. The service writes the new version's bytes as `v/<file id>/<base + 1>-<random>`; the commit records that name.
 3. It reads the space's state, checks that every file's newest version is still its `base`, and writes the commit as `log/<last + 1>` **only if no object of that name exists**.
 4. If the object exists, another commit won. The service reads it and tries step 3 again: a commit that touched other files is no conflict. If one touched the same file, the answer is `409 version_conflict` with the file's present version, and the bytes of step 2 are removed. The caller then takes the new version, applies its change and sends again.
 
@@ -350,6 +352,8 @@ Besides those of sections 6.5, 8 and 9:
 | `muninn.members.access` | text | `logged` | `logged`, `consent`, `never` |
 | `muninn.members.consent_hours` | number | 24 | 1 to 168 |
 | `muninn.keys.hold_seconds` | number | 300 | 30 to 3600 |
+| `muninn.state.cache_mb` | number | 512 | 64 to 65536 |
+| `muninn.sql.cache_mb` | number | 1024 | 64 to 65536 |
 | `muninn.versions.keep_days` | number | 90 | 1 to 3650 |
 | `muninn.versions.keep_count` | number | 20 | 1 to 1000 |
 | `muninn.trash.days` | number | 30 | 0 to 365 |
@@ -363,7 +367,7 @@ Besides those of sections 6.5, 8 and 9:
 |---|---|
 | The object store is down | `503 store_unavailable` on everything |
 | The key service is down | spaces already held open go on until their hold ends; others answer `503 key_service_unavailable` |
-| The cache is emptied | consents end; sizes are rebuilt; with the lock of section 6.2 in use, writes wait until the cache answers |
+| The cache is emptied | consents are read again from rqlite; sizes are rebuilt; with the lock of section 6.2 in use, writes wait until the cache answers |
 | The queue is down | writes are accepted; the index follows by listing when it returns |
 | The index service is behind | search answers with an older commit number; the alert `muninn.index.behind` after 5 minutes |
 | The embedding name is unset, refused or at its ceiling | section 11 |
@@ -386,7 +390,7 @@ Besides those of sections 6.5, 8 and 9:
 
 ## 19. Tasks
 
-All in the repository `muninn`.
+All in the repository `muninn`. Each task's full card is in `51-muninn-build.md` section 14; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|

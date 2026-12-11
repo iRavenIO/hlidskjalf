@@ -37,12 +37,13 @@ This repository holds the design, the shared rules and the compose file for deve
 13. [docs/spec/40-saga.md](docs/spec/40-saga.md): traces, media, search, scores, prompts, datasets, experiments, judges and dashboards.
 14. [docs/spec/41-saga-build.md](docs/spec/41-saga-build.md): Saga's tables, capture, reading, evaluation and task cards in full.
 15. [docs/spec/50-muninn.md](docs/spec/50-muninn.md): each user's encrypted space of files, tables and vectors, shared spaces, search and the memory verbs.
-16. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
-17. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
-18. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
-19. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
-20. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
-21. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
+16. [docs/spec/51-muninn-build.md](docs/spec/51-muninn-build.md): Muninn's object formats, commit algorithm, routes and task cards in full.
+17. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
+18. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
+19. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
+20. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
+21. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
+22. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
 
 ## Licence
 

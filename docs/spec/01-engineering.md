@@ -332,6 +332,7 @@ func FakeProvider(t *testing.T) *Provider                       // an OpenAI-sha
 | `ODIN_LOCKED_SETTINGS_FILE` | Odin's config service only: the locked settings (`21-odin-build.md` section 4.3) |
 | `ODIN_DRAUPNIR_INTERNAL_URL`, `ODIN_YGGDRASIL_INTERNAL_URL` | Odin's mail service only: where it fetches mail templates |
 | `ODIN_TOOL_CLIENTS_FILE` | Heimdall only: the bundled tools that sign in through it (`11-heimdall-build.md` section 12) |
+| `MUNINN_WORK_DIR` | Muninn only: a memory-backed folder for decrypted table files and segments (`51-muninn-build.md` section 1) |
 | `ODIN_TRUSTED_PROXIES` | how many proxies stand before a service, to find the caller's network address; default 1 |
 | `ODIN_LOG_LEVEL` | `info` (default) or `debug`; `debug` still obeys section 4 point 12 |
 

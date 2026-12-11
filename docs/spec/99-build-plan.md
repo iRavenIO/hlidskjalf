@@ -16,18 +16,6 @@ The tasks themselves are defined at the end of each specification. This file onl
 8. Keep `docs/progress.md` in the workspace: one line per finished task, with its commit.
 9. No tag and no deployment without the owner's word.
 
-### 1.1 Who does what
-
-| Who | Model | Does |
-|---|---|---|
-| Builder | a mid-size model at medium effort | one task card: the code and its tests. Runs the card's tests once, with the output sent to a file under `docs/runs/<task>.txt` in the workspace, and reports |
-| Reviewer | the cheapest model | reads the card, the commit's diff and the run file. Checks: every test the card names exists and is in the run file as passed; nothing under "Stop if" happened; no file outside the card's "Files" changed without a reason in the report; the rules of `01-engineering.md` section 4. Answers `pass`, or a list of what is missing. It has no time limit and it does not run the tests again |
-| Lead | the session the owner talks to | orders the tasks, answers a builder's question from the specifications or takes it to the owner, and runs each stage's proof |
-
-- **A test is run once.** The builder runs a task's tests; nobody runs them again to check the builder. The run file is the evidence. A reviewer who doubts the file says so; the lead then asks the builder to run again, and that is the only case of a second run.
-- The proofs of the stages (section 4) are different tests from the tasks' own. The lead runs them once at the end of a stage, earlier proofs included, because they show that the parts work together.
-- A task that fails review goes back to the same builder with the reviewer's list. After two returns the lead reads it and decides.
-
 ## 2. Stop and ask the owner
 
 Besides the "stop" line of each specification's tasks:
