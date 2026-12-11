@@ -2,7 +2,7 @@
 
 Every other specification rests on this file. Where another specification is silent, this file decides. Where this file and a product's specification disagree, stop and ask the owner.
 
-Read `docs/design/00-overview.md` and `docs/design/01-small-data.md` first. They give the reasons. This file gives the rules.
+Read `docs/design/00-overview.md` and `docs/design/01-small-data.md` first. They give the reasons. This file gives the rules. `01-engineering.md` gives the tools, the libraries and the shared packages that carry these rules in code.
 
 ## 1. Words
 
@@ -24,7 +24,7 @@ Read `docs/design/00-overview.md` and `docs/design/01-small-data.md` first. They
 2. Each service is its own Deployment with its own number of copies. Any service can run in many copies at once. A service keeps nothing in its own memory that another copy needs.
 3. **Tables belong to a product.** The services of one product share that product's tables. A product never reads or writes another product's tables.
 4. **No service calls a service of another product.** A service learns who the caller is from the token (section 6) and learns of changes from the queue (section 9).
-5. The language of every service is Go. (Open question 7 of `docs/design/02-open-questions.md`; this is the proposal until the owner says otherwise.)
+5. The language of every service is Go (`01-engineering.md`).
 
 ## 3. Addresses
 
@@ -180,7 +180,7 @@ One structured line per request: time, request id, service, route name, caller k
 
 ## 14. The form of a task
 
-Each product's specification ends with tasks. A task is small enough for one sitting and has:
+Each product's specification ends with tasks. The full form of a task is `01-engineering.md` section 9. A task is small enough for one sitting and has:
 
 - **Read:** the sections of the specifications it rests on.
 - **Do:** what to build, in order.

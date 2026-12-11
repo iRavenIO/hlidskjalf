@@ -4,7 +4,7 @@ This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repo
 
 ## Read first
 
-1. `docs/spec/00-foundations.md`: binding for every product.
+1. `docs/spec/00-foundations.md` and `docs/spec/01-engineering.md`: binding for every product. The first gives the rules, the second the code that carries them.
 2. `docs/spec/99-build-plan.md`: the order of work, and when to stop and ask the owner.
 3. The specification of the product you are building (`docs/spec/10` to `85`), and `docs/spec/90-errors.md` for every error code.
 4. `docs/spec/80-migrations.md` before changing the form of anything stored.
