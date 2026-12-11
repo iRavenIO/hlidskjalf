@@ -33,10 +33,10 @@ The owner answered these on 2026-12-11.
 | # | Question | Answer |
 |---|---|---|
 | 1 | The language of the services | Go |
-| 2 | Where the chart lives | a repository of its own, `asgard`. The owner writes the chart. `docs/design/03-deployment.md` keeps the list of what it must do |
+| 2 | Where the chart lives | a repository of its own, `asgard`, which exists and is empty. The chart and everything about deployment are outside this plan for now; `docs/design/03-deployment.md` keeps the list of what the chart must do |
 | 3 | How the development stack runs | `dev/compose.yaml`, with Docker. A builder may run it in a virtual machine or install the same programs there by hand; the addresses of `dev/stack.env` are the contract either way |
 | 4 | Where the tests of a push run | the owner sets this up. It is not a task of this plan |
-| 5 | The client libraries | repositories `odin-js`, `odin-python`, `odin-swift`; packages `@odin/client`, `odin-client`, `Odin`. Whether the names are free on the registries is checked at the first release. The repositories are made when the owner says so |
+| 5 | The client libraries | repositories `odin-js`, `odin-python`, `odin-swift`, which exist and are empty; packages `@odin/client`, `odin-client`, `Odin`. Whether the names are free on the registries is checked at the first release |
 
 ## 4. The stages
 

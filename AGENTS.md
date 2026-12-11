@@ -1,6 +1,6 @@
 # Instructions for coding agents: the Odin workspace
 
-This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repositories that `bootstrap.sh` clones into it. Each of them is its own git repository with its own rules.
+This folder is the repository `iRavenIO/hlidskjalf`. It ignores eleven other repositories that `bootstrap.sh` clones into it. Each of them is its own git repository with its own rules.
 
 ## Read first
 

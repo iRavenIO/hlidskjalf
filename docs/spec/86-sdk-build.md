@@ -2,7 +2,7 @@
 
 `85-sdk.md` says what the libraries offer. This file says how each is laid out, how the generated layer is made, how the shared scenarios work, and gives the tasks as cards.
 
-Read `85-sdk.md` first. Where files differ, stop and ask. None of the three repositories exists until the owner says so (`99-build-plan.md` section 3, answer 5).
+Read `85-sdk.md` first. Where files differ, stop and ask. The three repositories exist and hold only a licence and a README.
 
 ## 1. Layout
 

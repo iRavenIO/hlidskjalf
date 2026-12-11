@@ -5,6 +5,10 @@ saga/
 muninn/
 yggdrasil/
 draupnir/
+odin-js/
+odin-python/
+odin-swift/
+asgard/
 go.work
 go.work.sum
 .DS_Store

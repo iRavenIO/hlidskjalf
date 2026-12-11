@@ -1,6 +1,6 @@
 # Odin, 03: deployment
 
-The chart lives in a repository of its own, `asgard`, and the owner writes it. This file keeps what is already decided, so that the chart starts from it.
+The chart lives in a repository of its own, `asgard`. It is not written yet: the chart and everything about deployment are set aside for now. This file keeps what is already decided, so that the chart starts from it.
 
 ## 1. For development
 

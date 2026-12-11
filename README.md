@@ -2,7 +2,7 @@
 
 The workspace of Odin: a platform for one tenant that gives an application sign-in, a model gateway, traces, and each user's own encrypted data.
 
-This repository holds the design, the shared rules and the compose file for development. The code lives in seven other repositories, cloned side by side into this folder.
+This repository holds the design, the shared rules and the compose file for development. The code lives in eleven other repositories, cloned side by side into this folder.
 
 | Folder | Repository | What it is |
 |---|---|---|
@@ -13,6 +13,10 @@ This repository holds the design, the shared rules and the compose file for deve
 | `muninn/` | `iRavenIO/muninn` | each user's own encrypted data |
 | `yggdrasil/` | `iRavenIO/yggdrasil` | the console |
 | `draupnir/` | `iRavenIO/draupnir` | the user's portal |
+| `odin-js/` | `iRavenIO/odin-js` | the client library for TypeScript |
+| `odin-python/` | `iRavenIO/odin-python` | the client library for Python |
+| `odin-swift/` | `iRavenIO/odin-swift` | the client library for Swift |
+| `asgard/` | `iRavenIO/asgard` | the chart that installs Odin; not written yet |
 
 ## Start
 
