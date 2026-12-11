@@ -110,6 +110,7 @@ The shared middleware reads the published entry `odin:install` (`20-odin.md` sec
 - **Every write to rqlite is safe to send twice** (`docs/design/01-small-data.md`, section 2.1). A create uses an id the service made before the first attempt, so a repeat meets the same primary key.
 - **Lists** are paged: the request takes `cursor` (opaque) and `limit` (default 50, most 200). The answer has the list under the name its specification gives and `next_cursor`, a string or `null`.
 - **Every answer** carries the header `odin-request-id`.
+- **The description of the routes.** Each product keeps a file `openapi.yaml` at the root of its repository that describes every route it serves. A test of the product fails when a route and the description differ. The front ends and the client libraries are generated from it.
 - **Request size:** 1 MB on JSON routes unless a specification says otherwise.
 - **Rate limits** are per address, per key and per user, counted in the cache. A refusal is `429 rate_limited` with `Retry-After`.
 - **Browsers:** a route that a browser calls with a cookie checks `Origin` against the base address and refuses `Origin: null`. A route called with a bearer token needs no such check.

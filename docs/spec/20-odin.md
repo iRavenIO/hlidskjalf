@@ -168,6 +168,8 @@ The pages are in Yggdrasil. After the installation the same resource steps are t
 
 `GET /odin/v1/install` is public and answers only the state and, for a signed-in owner, each step's status.
 
+`GET /odin/v1/brand` is public and answers the values of `odin.brand.*`: the name, the logo's address and the colour. The front ends read it before sign-in.
+
 ## 7. The record of events
 
 1. The events service follows every subject under `odin.` except the commands (`odin.cmd.>`) and writes one row per message to ClickHouse, table `odin.event`: `id`, `at`, `type`, `product`, `actor_kind`, `actor_id`, `data` (JSON).

@@ -32,6 +32,7 @@ This repository holds the design, the shared rules and the compose file for deve
 8. [docs/spec/30-huginn.md](docs/spec/30-huginn.md): the model gateway, policies, ceilings, rules, guards, the response cache and usage.
 9. [docs/spec/40-saga.md](docs/spec/40-saga.md): traces, media, search, scores, prompts, datasets, experiments, judges and dashboards.
 10. [docs/spec/50-muninn.md](docs/spec/50-muninn.md): each user's encrypted space of files, tables and vectors, shared spaces, search and the memory verbs.
+11. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
 
 ## Licence
 

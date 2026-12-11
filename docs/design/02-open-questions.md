@@ -12,4 +12,4 @@ Each is the owner's to answer. When one is answered, the answer moves into the d
 | 6 | Where the chart lives | `deploy/` in this repository |
 | 7 | The language of the services | Go |
 | 8 | Which languages get a client library first | Not proposed yet |
-| 9 | The design system of Yggdrasil and Draupnir | Not proposed yet |
+| 9 | The design system of Yggdrasil and Draupnir | Settled, `docs/spec/60-yggdrasil.md` section 5: our own tokens on open-source components (Radix, shadcn/ui, Tailwind), one package for both front ends, both writing directions |
