@@ -293,7 +293,7 @@ Key scopes: `saga.ingest`, `saga.prompts.read`, `saga.traces.read`, `saga.conten
 
 Free dashboards are Grafana's, as a separate, unchanged service the chart may add (`saga.grafana.enabled`).
 
-- It signs members in through Heimdall, as an OpenID Connect client the installer makes. Roles map: `owner` and `admin` to Grafana's admin, `developer` to editor, `reader` to viewer. A user with no role is refused.
+- It signs members in through Heimdall, as a tool client the deployment declares (`11-heimdall-build.md` section 12); Grafana has no accounts of its own. Roles map: `owner` and `admin` to Grafana's admin, `developer` to editor, `reader` to viewer. A user with no role is refused.
 - Its one data source is ClickHouse with the read-only user of section 7.1. No content is reachable.
 - Saga ships dashboards as files in its repository (`dashboards/`): cost, calls, tokens, latency, time to first byte and error rate, each by name, model, provider, user, group, key and tag; cache hits; guards fired; scores over time; the state of routes.
 - The panel links to it. Without Grafana, the panel's overview page still shows four fixed charts from `GET /saga/v1/overview`: calls, cost, error rate and latency over the chosen time.

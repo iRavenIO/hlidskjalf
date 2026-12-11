@@ -330,7 +330,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 | `GET /heimdall/.well-known/jwks.json` | anon | the published keys |
 | `GET /heimdall/authorize` | anon | validates `client_id`, `redirect_uri` (exact match), `response_type=code`, `code_challenge` (S256, required), `scope`, `state`, `nonce`; starts a transaction and sends the browser to Draupnir's sign-in page |
 | `POST /heimdall/token` | client | `authorization_code` (with the PKCE verifier; a confidential client also proves its secret) and `refresh_token` |
-| `GET /heimdall/userinfo` | U | `sub`, and `email`, `email_verified`, `name` by scope |
+| `GET /heimdall/userinfo` | U | `sub`, `role` if the user holds one, and `email`, `email_verified`, `name` by scope |
 | `POST /heimdall/revoke` | client | revokes the session of a refresh token |
 | `GET /heimdall/logout` | anon | ends the browser's session and returns to a registered address |
 

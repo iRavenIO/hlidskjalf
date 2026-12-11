@@ -93,6 +93,7 @@ CREATE TABLE heimdall_client (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('public','confidential')),
   secret_hash TEXT, redirect_uris TEXT NOT NULL DEFAULT '[]', logout_uris TEXT NOT NULL DEFAULT '[]',
   first_party INTEGER NOT NULL DEFAULT 0, direct_signin INTEGER NOT NULL DEFAULT 0,
+  members_only INTEGER NOT NULL DEFAULT 0, tool INTEGER NOT NULL DEFAULT 0,
   version INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 ) STRICT;
 
@@ -496,4 +497,39 @@ Each card follows `01-engineering.md` section 9. "Done when" always includes `ma
 - **Do:** one integration test per row, stopping the store with `testkit.Stack(t).Stop("rqlite")` and the like.
 - **Stop if:** a row cannot be reproduced; say which and why.
 
+### H.13 Bundled tools sign in through Heimdall
+- **Needs:** H.4, H.9.
+- **Read:** section 12.
+- **Files:** `internal/auth/tools.go`, `internal/auth/oidc.go`.
+- **Tests:** `TestToolClients_UpsertedFromFile`; `TestToolClients_RemovedWhenGoneFromFile`; `TestToolClient_CannotBeChangedFromPanel`; `TestMembersOnly_UserWithoutRole_AccessDenied`; `TestMembersOnly_MinRole`; `TestMembersOnly_RoleRemoved_RenewalRefused`; `TestIdTokenAndUserinfo_CarryRole`; `TestToolSecret_NeverLoggedOrReturned`.
+- **Not exercised by tests:** the tool itself (Grafana, the key service's page) is not started; the flow is tested with a standard client library standing in for it. Say so in the report.
+
 Cards that list only tests still follow the full form: the files are those of section 1 named after the routes, and "Do" is to build the routes of the sections under "Read" in the order they are written.
+
+## 12. Bundled tools
+
+**The rule.** Any outside program that ships with an installation and has a page a person opens signs that person in through Heimdall, with the same account and the same role as the console. Such a tool has no accounts of its own, and its own sign-in form is switched off. A tool that cannot sign in through OpenID Connect gets no address outside the cluster.
+
+| Tool | Reachable by a person | How |
+|---|---|---|
+| Grafana | yes, when `saga.grafana.enabled` | its generic OAuth sign-in, pointed at Heimdall: PKCE on, the role read from the claim `role`, strict (no role, no entry), its own form off |
+| The bundled key service's page | off by default; the owner only when switched on | its OIDC sign-in method, with a role bound to the claim `role = owner` |
+| ClickHouse, the cache, the queue, rqlite, the object store's own console | no | not exposed; reached only by services inside the cluster |
+
+Checked on 2026-12-11 in the two tools' own documentation: Grafana's generic OAuth reads a role with an expression over the identity token and then the user information, can refuse a user without a role, and supports PKCE; OpenBao's JWT/OIDC method signs in to its page by the code flow with PKCE and binds a role to claims. Not checked: whether the object store's console can sign in this way; until it is, it stays unexposed.
+
+**What Heimdall does for it.**
+
+1. A client has two more columns. `members_only = 1`: only a user who holds a role may sign in to it. `tool = 1`: the client is declared by the deployment and cannot be changed or deleted from the panel (`409 in_use`).
+2. **Declared by the deployment.** The chart makes one random secret per tool, keeps it in a Kubernetes Secret, and gives it to the tool and to Heimdall. Heimdall reads the file named by `ODIN_TOOL_CLIENTS_FILE` at start and every 5 minutes:
+
+   ```json
+   [ { "id": "cli_grafana", "name": "Grafana", "secret": "...", "redirect_uris": ["<base>/grafana/login/generic_oauth"], "logout_uris": ["<base>/grafana/login"], "min_role": "reader" } ]
+   ```
+
+   For each entry it upserts the client (confidential, `first_party = 1`, `members_only = 1`, `tool = 1`, the secret stored as its hash). A tool client that is no longer in the file is deleted and its sessions revoked. `min_role` is kept in memory, not in the table. No product calls another for this, and no person types a secret.
+3. **At `GET /heimdall/authorize` and at every token grant** for a `members_only` client: the user's role is read; none, or one below `min_role`: `access_denied` (at the token route, `invalid_grant`, and the session is revoked). So a member whose role is removed loses the tool at the next renewal, at most `heimdall.token.access_minutes` later.
+4. **The role is where a tool can read it.** The identity token and `GET /heimdall/userinfo` carry `role` (absent when the user has none) whenever the scope `openid` was given. This holds for every client.
+5. Sign-out: the tool's sign-out address is Heimdall's `GET /heimdall/logout` with the tool's registered return address.
+
+**Roles in a tool.** Grafana: `owner` and `admin` are its admin, `developer` its editor, `reader` its viewer. What a member may see in a tool is still decided by what the tool itself can reach: Grafana's data source cannot read content (`41-saga-build.md` section 2), whatever the role.

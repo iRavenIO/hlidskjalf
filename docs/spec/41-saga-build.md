@@ -296,7 +296,7 @@ Each side is cut to 20,000 characters. The answer is read as in `31-huginn-build
 
 ## 11. Grafana
 
-`grafana/provisioning/datasources/clickhouse.yaml` (the read-only user), `grafana/provisioning/dashboards/odin.yaml`, and one JSON file per dashboard of `40-saga.md` section 13. The chart mounts them; Grafana's sign-in is the generic OAuth settings pointed at Heimdall's discovery document, with the client `cli_grafana` (confidential; made by the evals service when `saga.grafana.enabled` is switched on, through nothing but Heimdall's public client route with the member's own token in the panel, so Saga never calls Heimdall itself). The role comes from the token's `role` claim by Grafana's own mapping expression.
+`grafana/provisioning/datasources/clickhouse.yaml` (the read-only user), `grafana/provisioning/dashboards/odin.yaml`, and one JSON file per dashboard of `40-saga.md` section 13. The chart mounts them; Grafana signs members in through Heimdall as the tool client `cli_grafana`, declared by the deployment (`11-heimdall-build.md` section 12): generic OAuth with PKCE, the role from the claim `role`, strict, its own sign-in form off. Saga makes no client and holds no secret for it.
 
 ## 12. Tasks
 
