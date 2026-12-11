@@ -1,0 +1,10 @@
+odin/
+heimdall/
+huginn/
+saga/
+muninn/
+yggdrasil/
+draupnir/
+go.work
+go.work.sum
+.DS_Store

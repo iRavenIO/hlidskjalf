@@ -1,0 +1,20 @@
+# Instructions for coding agents: the Odin workspace
+
+This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repositories that `bootstrap.sh` clones into it. Each of them is its own git repository with its own rules.
+
+## Read first
+
+`docs/design/00-overview.md`, then `01-small-data.md`, then `02-open-questions.md`. The design decides. If code and design disagree, stop and say so.
+
+## Rules
+
+- A service has one duty. It never calls another service. It learns who the caller is from the signature of Heimdall's token, and learns of changes from the queue.
+- A service reads and writes only its own tables (its own prefix).
+- Settings that can change live in Odin. Only what a service needs to start is in a Kubernetes Secret.
+- A secret is never printed, logged or committed.
+- A write may be sent twice. Every write is safe to repeat.
+- iRaven v0 (`IRaven`, on GitLab) is a source to read and take code from. Nothing here depends on it.
+- English only in files. No em dashes. No attribution or tool signatures in commits, code or documents.
+- One branch, `main`. No feature branches, no history rewrite, no force push.
+- Never claim a test ran or passed unless it did. Say what was not exercised.
+- Nothing is deployed, tagged or made public without the owner's word.

@@ -1,0 +1,31 @@
+# Hlidskjalf
+
+The workspace of Odin: a platform for one tenant that gives an application sign-in, a model gateway, traces, and each user's own encrypted data.
+
+This repository holds the design, the shared rules and (later) the chart. The code lives in seven other repositories, cloned side by side into this folder.
+
+| Folder | Repository | What it is |
+|---|---|---|
+| `odin/` | `iRavenIO/odin` | settings, events and mail; the shared library |
+| `heimdall/` | `iRavenIO/heimdall` | sign-in, members and keys |
+| `huginn/` | `iRavenIO/huginn` | the model gateway, catalogue, meter and jobs |
+| `saga/` | `iRavenIO/saga` | traces and evaluations |
+| `muninn/` | `iRavenIO/muninn` | each user's own encrypted data |
+| `yggdrasil/` | `iRavenIO/yggdrasil` | the console |
+| `draupnir/` | `iRavenIO/draupnir` | the user's portal |
+
+## Start
+
+```console
+./bootstrap.sh
+```
+
+## Read
+
+1. [docs/design/00-overview.md](docs/design/00-overview.md): the goal, the services, the rules between them.
+2. [docs/design/01-small-data.md](docs/design/01-small-data.md): where data lives, and the measurements behind the choice.
+3. [docs/design/02-open-questions.md](docs/design/02-open-questions.md): what is not decided yet.
+
+## Licence
+
+Apache License 2.0. See [LICENSE](LICENSE).
