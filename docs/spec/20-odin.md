@@ -4,6 +4,8 @@ The product Odin is the core of an installation: the key service every secret is
 
 It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 17 lists what the designer chose alone and the owner may change.
 
+The exact tables, cache values, requests, answers and task cards are in `21-odin-build.md`. A builder reads both.
+
 ## 1. Goal and limits
 
 Odin does:
@@ -33,7 +35,7 @@ One program, `odin`, with three run modes.
 
 | Path prefix | Service |
 |---|---|
-| `/odin/v1/settings`, `/odin/v1/resources`, `/odin/v1/install` | config |
+| `/odin/v1/settings`, `/odin/v1/resources`, `/odin/v1/install`, `/odin/v1/brand`, `/odin/v1/portal` | config |
 | `/odin/v1/events`, `/odin/v1/webhooks`, `/odin/v1/alerts` | events |
 
 The mail service has no public route.
@@ -56,7 +58,7 @@ The mail service has no public route.
    - **the bundled one**: OpenBao (licence MPL 2.0), started by the chart, unsealed automatically at every start from an unseal secret the chart keeps in a Kubernetes Secret. This is the default;
    - **the customer's own**: a Vault or OpenBao the customer runs. The installer takes its address and the name of the role each service signs in with.
 3. A service signs in with its Kubernetes service account. There is no long-lived token.
-4. **One named key per product and purpose**, `odin-<product>-<purpose>`: for example `odin-heimdall-secrets`, `odin-heimdall-signing`, `odin-huginn-providers`, `odin-muninn-users`, `odin-odin-settings`, `odin-mail-address`. A product's policy allows `encrypt` and `decrypt` on its own keys only. The one exception: every product may `encrypt` (not `decrypt`) with `odin-mail-address`, so that it can seal an address for the mail service.
+4. **One named key per product and purpose**, `odin-<product>-<purpose>`: for example `odin-heimdall-secrets`, `odin-heimdall-signing`, `odin-huginn-providers`, `odin-muninn-users`, `odin-odin-settings`, `odin-mail-address`. A product's policy allows `encrypt` and `decrypt` on its own keys only. Two exceptions: every product may `encrypt` (not `decrypt`) with `odin-mail-address`, so that it can seal an address for the mail service; and Odin's config service may `encrypt` (not `decrypt`) with each product's key `odin-<product>-settings`, so that it can hand a secret setting to that product (section 5.5).
 5. The shared package `sealer` is the only code that speaks to the key service. It offers `Seal(key, plaintext)` and `Open(key, ciphertext)`, and nothing that returns a key.
 6. **What "the key never leaves" means here.** Small secrets are sealed and opened by the key service on every use. Two things are opened once into a service's memory because they are used on every request: Heimdall's token signing key, and the data key of a user's file while Muninn reads or writes it. Neither is ever written anywhere unsealed.
 7. **What an installation must keep safe.** The bundled key service's own data is on a persistent volume and is copied to the object store once a day. Without that data, or without the unseal secret, nothing sealed can be opened again. The installer shows this warning and the owner must tick it.
@@ -77,7 +79,7 @@ A service cannot read a setting before it reaches rqlite, the cache, the queue a
 
 ### 5.2 A product declares its settings
 
-Each product's program holds a list of its settings: name, type (`bool`, `number`, `text`, `list`, `secret`), default, limits (least, most, allowed values), who may write it (`admin` or `owner`), and constraints across settings of the same product. One kind of constraint exists: `at_least_one_true` over a list of names.
+Each product's program holds a list of its settings: name, type (`bool`, `number`, `text`, `list`, `map`, `secret`), default, limits (least, most, allowed values), who may write it (`admin` or `owner`), and constraints across settings of the same product. One kind of constraint exists: `at_least_one_true` over a list of names.
 
 At start a service publishes the list on `odin.<product>.settings.declared`. The config service keeps the newest list per product in `odin_setting_def` and refuses a write that breaks a limit or a constraint. A setting that no list declares cannot be written.
 
@@ -97,7 +99,7 @@ At start a service publishes the list on `odin.<product>.settings.declared`. The
 
 ### 5.5 How a service reads its settings
 
-The config service publishes, in the cache, the entry `odin:settings:<product>`: a map of every setting of that product to its present value and version. A `secret` is in the map only in its sealed form; the product opens it with its own key.
+The config service publishes, in the cache, the entry `odin:settings:<product>`: a map of every setting of that product to its present value and version. A `secret` is in the map only in a sealed form. The config service keeps it sealed with `odin-odin-settings`; to publish it, it opens the value and seals it again with the product's key `odin-<product>-settings`, which only that product can open. The plain value rests nowhere.
 
 1. At start a service reads its product's entry. Until it has, `/readyz` fails.
 2. On each write the config service updates the entry and publishes `odin.odin.setting.changed` with the name and the version. A service applies it at once.
@@ -129,7 +131,7 @@ A resource is an outside system. Each has fields, a test that changes nothing la
 | Trace store | setting | address, database, user, password | creates and drops one table |
 | Mail | setting | host, port, user, password, encryption, the sender's address and name | sends one message to the caller's own address |
 
-Their values are ordinary settings of Odin (`odin.resource.<name>.<field>`), the passwords of type `secret`. A product learns a resource's values from its own settings entry: the config service copies the resource settings a product declared it needs into that product's entry, with each secret sealed again under that product's key.
+Their values are ordinary settings of Odin (`odin.resource.<name>.<field>`), the passwords of type `secret`. A product learns a resource's values from its own settings entry: the config service copies the resource settings a product declared it needs into that product's entry, with each secret sealed again under that product's key `odin-<product>-settings`.
 
 | Route | Permission |
 |---|---|
@@ -340,7 +342,7 @@ Listened to: every `odin.<product>.settings.declared`; every subject for the rec
 
 ## 16. Tasks
 
-All in the repository `odin`. O.0 is H.0 of `10-heimdall.md` (the shared packages); it comes first.
+All in the repository `odin`. O.0 is H.0 of `10-heimdall.md` (the shared packages); it comes first. Each task's full card is in `21-odin-build.md` section 12; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|

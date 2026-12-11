@@ -249,6 +249,7 @@ Streams, made by `<product> migrate` if absent:
 | `EVENTS` | `odin.heimdall.>`, `odin.odin.>`, `odin.huginn.>`, `odin.saga.>`, `odin.muninn.>` | 14 days | 3 |
 | `MAIL` | `odin.cmd.mail.>` | 1 hour | 3 |
 | `TRACE` | `odin.cmd.saga.>` | 24 hours | 3 |
+| `WEBHOOK` | `odin.cmd.odin.webhook` | 5 days | 3 |
 
 A consumer is durable and named `<product>-<service>-<purpose>`. A handler that returns an error is tried again after 1, 5, 30 and 120 seconds, then every 10 minutes; after 24 hours the message is dropped, counted, and the alert `<product>.consumer.stuck` is raised. A handler must be safe for a repeated message (foundations, section 9): it either does an idempotent write, or records the message's id with `SET <product>:seen:<consumer>:<id> 1 NX EX 172800` and skips a seen one.
 
@@ -328,6 +329,9 @@ func FakeProvider(t *testing.T) *Provider                       // an OpenAI-sha
 | `ODIN_KEYSERVICE_URL`, `ODIN_KEYSERVICE_ROLE` | the key service and the role to sign in with |
 | `ODIN_KEYSERVICE_TOKEN_FILE` | development only: a file with a token, used instead of the service account |
 | `ODIN_HTTP_ADDR`, `ODIN_INTERNAL_ADDR` | ports |
+| `ODIN_LOCKED_SETTINGS_FILE` | Odin's config service only: the locked settings (`21-odin-build.md` section 4.3) |
+| `ODIN_DRAUPNIR_INTERNAL_URL`, `ODIN_YGGDRASIL_INTERNAL_URL` | Odin's mail service only: where it fetches mail templates |
+| `ODIN_TRUSTED_PROXIES` | how many proxies stand before a service, to find the caller's network address; default 1 |
 | `ODIN_LOG_LEVEL` | `info` (default) or `debug`; `debug` still obeys section 4 point 12 |
 
 The trace store, the object store and mail are not boot settings: they are resources kept by Odin's config service (`20-odin.md` section 6.1) and reach a product as settings.
