@@ -33,14 +33,15 @@ This repository holds the design, the shared rules and the compose file for deve
 9. [docs/spec/20-odin.md](docs/spec/20-odin.md): the key service, settings, the installer, events, webhooks, alerts and mail.
 10. [docs/spec/21-odin-build.md](docs/spec/21-odin-build.md): Odin's tables, routes, background work and task cards in full.
 11. [docs/spec/30-huginn.md](docs/spec/30-huginn.md): the model gateway, policies, ceilings, rules, guards, the response cache and usage.
-12. [docs/spec/40-saga.md](docs/spec/40-saga.md): traces, media, search, scores, prompts, datasets, experiments, judges and dashboards.
-13. [docs/spec/50-muninn.md](docs/spec/50-muninn.md): each user's encrypted space of files, tables and vectors, shared spaces, search and the memory verbs.
-14. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
-15. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
-16. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
-17. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
-18. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
-19. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
+12. [docs/spec/31-huginn-build.md](docs/spec/31-huginn-build.md): Huginn's tables, drivers, scripts, algorithms and task cards in full.
+13. [docs/spec/40-saga.md](docs/spec/40-saga.md): traces, media, search, scores, prompts, datasets, experiments, judges and dashboards.
+14. [docs/spec/50-muninn.md](docs/spec/50-muninn.md): each user's encrypted space of files, tables and vectors, shared spaces, search and the memory verbs.
+15. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
+16. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
+17. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
+18. [docs/spec/85-sdk.md](docs/spec/85-sdk.md): the client libraries in TypeScript, Python and Swift.
+19. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
+20. [docs/spec/99-build-plan.md](docs/spec/99-build-plan.md): the order of the tasks, the proof each stage owes, and when to ask the owner.
 
 ## Licence
 

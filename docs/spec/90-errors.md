@@ -19,6 +19,7 @@ Every code an installation can answer. One code has one status and one meaning e
 | `not_installed` | 503 | the installation is not set up yet (`20-odin.md` section 6.2) |
 | `store_unavailable` | 503 | a store the route needs does not answer; `details.store` is `small` (rqlite), `trace` (ClickHouse) or `object` |
 | `cache_unavailable` | 503 | the cache does not answer |
+| `queue_unavailable` | 503 | the queue does not answer and what waits for it is full |
 | `key_service_unavailable` | 503 | the key service does not answer; nothing sealed can be opened |
 | `setup_code_invalid` | 403 | the setup code is wrong, used, or the installation already has an owner |
 

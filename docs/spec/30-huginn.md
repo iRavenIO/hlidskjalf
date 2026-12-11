@@ -4,6 +4,8 @@ Huginn is the model side of an installation: one address for every model, a choi
 
 It rests on `00-foundations.md`. Decided with the owner on 2026-12-11; section 18 lists what the designer chose alone and the owner may change.
 
+The exact tables, the catalogue document, the driver interface, the scripts, the algorithms, requests, answers and task cards are in `31-huginn-build.md`. A builder reads both.
+
 ## 1. Goal and limits
 
 Huginn does:
@@ -174,7 +176,7 @@ In this order. Nothing in steps 1 to 8 reads a table or calls a service.
 9. **Candidates** (section 6.3): the ordered list of (model, route).
 10. **Reserve** the estimate for the first candidate against every ceiling that applies (section 7). Refusal: `429 ceiling_reached`, with the subject kind and the window's end in `details`.
 11. **Call the provider.** On a failure that may be tried again (section 6.4): the same route up to the model's `retries` times, 200 ms apart and then doubling; then the next candidate. Before moving to a candidate with another price, the hold is changed to that candidate's estimate. Once a byte of the answer has been sent to the caller, nothing is tried again.
-12. **Pass the answer through**, unchanged except the model's name (the caller sees the name it asked for) and the ids. While a stream runs, the hold is raised when the stream passes its estimate (section 7.4).
+12. **Pass the answer through**, unchanged except the model's name (the caller sees the name it asked for). The provider's own ids stay; the call's id is in the header `odin-call-id`. While a stream runs, the hold is raised when the stream passes its estimate (section 7.4).
 13. **Output guards** (section 9).
 14. **Settle** (section 7.5): the real usage becomes credits, the hold is replaced by the real cost, the usage event is published, and the trace is handed to Saga (`40-saga.md`).
 
@@ -342,9 +344,9 @@ A model guard on output with a stream is `hold` unless the owner chose `chunk`.
 
 Exact matches only. Off unless the name has `cache_enabled`.
 
-1. The key: SHA-256 of the name after rules, the door, and the request's body in a canonical form (keys sorted; the fields `stream`, `user` and `metadata` removed), under the scope: the user's id for `cache_scope = user` (a call with no user uses the key's id), or `shared`.
+1. The key: SHA-256 of the name after rules, the door, whether a stream was asked, and the request's body in a canonical form (keys sorted; the fields `user` and `metadata` removed), under the scope: the user's id for `cache_scope = user` (a call with no user uses the key's id), or `shared`.
 2. Stored: a complete, successful answer of at most 1 MB, after the output guards, with its usage. Life: `cache_ttl_seconds` (60 to 604800).
-3. A hit is answered in the door's format, as a stream if a stream was asked, with `odin-cache: hit`. It costs zero credits and is recorded with `cached = true` and the usage it saved.
+3. A hit is answered exactly as the first answer was sent, with `odin-cache: hit`. A stream and a plain answer are kept apart. It costs zero credits and is recorded with `cached = true` and the usage it saved.
 4. Not cached: a call with tools that the caller must run, a call sent with `odin-cache: no-store`, a guard call, a call with a per-call wish of section 6.5.
 5. Changing the name's models, policy or guards empties that name's entries (the catalogue's version is part of the key).
 6. When a user is deleted (`odin.heimdall.user.deleted`), that user's entries are removed.
@@ -440,6 +442,7 @@ Sent: the command `odin.cmd.saga.trace` after each call (`40-saga.md` section 5.
 | `huginn.call.max_body_mb` | number | 20 | 1 to 100 |
 | `huginn.guards.chunk_chars` | number | 2000 | 200 to 20000 |
 | `huginn.files.keep_days` | number | 30 | 1 to 365 |
+| `huginn.files.max_mb` | number | 512 | 1 to 5120 |
 | `huginn.usage.keep_days` | number | 730 | 30 to 3650 |
 
 ## 15. Limits and failure
@@ -450,7 +453,7 @@ Sent: the command `odin.cmd.saga.trace` after each call (`40-saga.md` section 5.
 | The cache was emptied | section 7.6; calls are refused until the counters are rebuilt, and the alert `huginn.meter.rebuilding` is raised |
 | rqlite has no leader | calls go on with the present catalogue; the panel cannot change it |
 | The key service is down | a running gateway keeps the secrets it holds; a new copy cannot start serving; a new provider cannot be saved |
-| The queue is down | calls go on; settlements are kept in the gateway's memory (at most 10,000) and published when it returns; past that, calls are refused |
+| The queue is down | calls go on; settlements are kept in the gateway's memory (at most 10,000) and published when it returns; past that, calls are refused with `503 queue_unavailable` |
 | ClickHouse is down | section 7.6 |
 | A provider is down | its routes open their breakers; other candidates serve |
 
@@ -479,7 +482,7 @@ Made by Huginn. An error is always in the door's own error shape, so that a prov
 
 ## 17. Tasks
 
-All in the repository `huginn`. They rest on the shared packages of `odin` (H.0, O.1, O.3).
+All in the repository `huginn`. They rest on the shared packages of `odin` (H.0, O.1, O.3). Each task's full card is in `31-huginn-build.md` section 13; this table is the summary.
 
 | # | Task | Read | Done when |
 |---|---|---|---|
