@@ -26,6 +26,8 @@ This repository holds the design, the shared rules and the compose file for deve
 2. [docs/design/01-small-data.md](docs/design/01-small-data.md): where data lives, and the measurements behind the choice.
 3. [docs/design/02-open-questions.md](docs/design/02-open-questions.md): what is not decided yet.
 4. [docs/design/03-deployment.md](docs/design/03-deployment.md): the development compose file, and what the chart must do when it is written.
+5. [docs/spec/00-foundations.md](docs/spec/00-foundations.md): the rules every product follows.
+6. [docs/spec/10-heimdall.md](docs/spec/10-heimdall.md): sign-in, members and keys.
 
 ## Licence
 

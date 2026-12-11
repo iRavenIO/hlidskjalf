@@ -50,8 +50,8 @@ Client libraries (SDKs) matter and come after the services' routes are fixed.
 
 ## 4. Rules between services
 
-1. **One duty each.** A service owns one domain and its own tables.
-2. **No calls between services.** A service checks the signature of Heimdall's token with Heimdall's public keys. It does not ask Heimdall.
+1. **One duty each.** A product owns one domain and its own tables. Its services share those tables and are scaled one by one.
+2. **No calls between products.** A service checks the signature of Heimdall's token with Heimdall's public keys. It does not ask Heimdall.
 3. **Changes travel on the queue.** When something happens that another service must know (a user is deleted, a setting changes), the owner of the fact publishes it.
 4. **The reservation stays.** Every call that can cost is reserved against a ceiling before it runs. The gateway does this with counters in the cache, not by calling the meter.
 5. **Settings come from Odin.** A changed setting reaches every service without a restart. Only what a service needs in order to start (addresses, the sealing key) is in a Kubernetes Secret.

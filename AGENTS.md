@@ -4,12 +4,12 @@ This folder is the repository `iRavenIO/hlidskjalf`. It ignores seven other repo
 
 ## Read first
 
-`docs/design/00-overview.md`, then `01-small-data.md`, then `02-open-questions.md`. The design decides. If code and design disagree, stop and say so.
+`docs/design/00-overview.md`, then `01-small-data.md`, then `02-open-questions.md`. Then `docs/spec/00-foundations.md` and the specification of the product being built. The specifications decide. If code and a specification disagree, stop and say so.
 
 ## Rules
 
-- A service has one duty. It never calls another service. It learns who the caller is from the signature of Heimdall's token, and learns of changes from the queue.
-- A service reads and writes only its own tables (its own prefix).
+- A product has one duty. A service never calls a service of another product. It learns who the caller is from the signature of Heimdall's token, and learns of changes from the queue.
+- A service reads and writes only its own product's tables (the product's prefix).
 - Settings that can change live in Odin. Only what a service needs to start is in a Kubernetes Secret.
 - A secret is never printed, logged or committed.
 - A write may be sent twice. Every write is safe to repeat.
