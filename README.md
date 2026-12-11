@@ -24,6 +24,10 @@ This repository holds the design, the shared rules and the compose file for deve
 ./bootstrap.sh
 ```
 
+## Build
+
+[docs/BUILD-PROMPT.md](docs/BUILD-PROMPT.md) is the prompt for the agent that builds every task of the plan.
+
 ## Read
 
 1. [docs/design/00-overview.md](docs/design/00-overview.md): the goal, the services, the rules between them.

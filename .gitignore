@@ -12,3 +12,4 @@ asgard/
 go.work
 go.work.sum
 .DS_Store
+logs/
