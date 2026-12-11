@@ -391,7 +391,7 @@ Besides the doors: `GET /huginn/v1/models` lists the names visible to the caller
 | `huginn.names.write`, `huginn.route.override`, `huginn.route.any_model` | yes | yes | yes | no |
 | `huginn.providers.write`, `huginn.models.write`, `huginn.guards.write`, `huginn.ceilings.write` | yes | yes | no | no |
 
-Key scopes: `huginn.call`, `huginn.route.override`, `huginn.route.any_model`, `huginn.usage.read`, `huginn.jobs.read`, `huginn.jobs.write`. A user's own key holds `huginn.call` only.
+Key scopes: `huginn.call`, `huginn.route.override`, `huginn.route.any_model`, `huginn.usage.read`, `huginn.jobs.read`, `huginn.jobs.write`. Of these, a user's own key may hold `huginn.call` only.
 
 ## 12. Jobs and files
 

@@ -306,7 +306,7 @@ The owner's role moves only by `POST /heimdall/v1/members/transfer-owner`, calle
 ### 6.12 A user's own keys
 
 - While `heimdall.keys.user_keys` is on, a signed-in user may make keys for themselves: `GET`, `POST /heimdall/v1/me/keys`, `DELETE /heimdall/v1/me/keys/{id}`. At most 10 per user.
-- Such a key acts as its owner and nobody else. It may hold only the scopes other products mark as allowed for a user's key (`30-huginn.md`: `huginn.call`). It never holds `act_for_user` or any scope of Heimdall.
+- Such a key acts as its owner and nobody else. It may hold only the scopes other products mark as allowed for a user's key (`30-huginn.md`: `huginn.call`; `50-muninn.md`: `muninn.user`). It never holds `act_for_user` or any scope of Heimdall.
 - It stops working when its owner is suspended or deleted: Heimdall removes the published records of that user's keys.
 - A member with `heimdall.users.write` may list and revoke a user's keys, never see their secrets.
 
