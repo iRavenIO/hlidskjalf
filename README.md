@@ -34,7 +34,8 @@ This repository holds the design, the shared rules and the compose file for deve
 10. [docs/spec/50-muninn.md](docs/spec/50-muninn.md): each user's encrypted space of files, tables and vectors, shared spaces, search and the memory verbs.
 11. [docs/spec/60-yggdrasil.md](docs/spec/60-yggdrasil.md): the console, its pages, and the design system both front ends share.
 12. [docs/spec/70-draupnir.md](docs/spec/70-draupnir.md): the portal: signing in, the account, and the safe built from sections.
-13. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
+13. [docs/spec/80-migrations.md](docs/spec/80-migrations.md): how stored forms change, for the installation and for each user's data.
+14. [docs/spec/90-errors.md](docs/spec/90-errors.md): every error code.
 
 ## Licence
 

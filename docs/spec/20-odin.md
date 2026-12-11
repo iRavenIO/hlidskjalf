@@ -141,6 +141,8 @@ The address a test or a webhook calls is checked by the shared package `netguard
 
 ### 6.2 The installer
 
+The row `odin_install` also holds the installed release and `upgrading_to` (`80-migrations.md` section 2).
+
 **States:** `fresh` (no owner) to `setup` (an owner exists, a required step is not ready) to `installed`. The state is the row `odin_install` and is published in the cache as `odin:install`.
 
 While the state is not `installed`, every service of every product answers `503 not_installed` on every route except health, the installer's routes, sign-in, and the routes a step names.

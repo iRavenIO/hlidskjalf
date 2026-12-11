@@ -103,7 +103,7 @@ Everything of a space is under one prefix of the object store: `<tenant>/muninn/
 
 | Object | Holds |
 |---|---|
-| `space` | the header: kind, owner, the time of making, the template used, and the **space key** sealed by the key service |
+| `space` | the header: kind, owner, the time of making, the template and the template version the space has reached (a hint; the truth is in the commits), a mark if a migration failed, and the **space key** sealed by the key service |
 | `log/<number, 12 digits>` | one commit |
 | `snap/<number>` | the state of the space after that commit: an SQLite file of the tree |
 | `v/<file id>/<version>` | the bytes of one version of one file |
@@ -302,7 +302,7 @@ Nothing is merged, summarised or judged by Muninn. An application that wants tha
 A template says what a new space starts with. `muninn_template` (rqlite): `id`, `name`, `for` (`user` or `shared`), `items` (a list of: a path with a note's text; a path with a table's statements; a path of an empty collection; an empty folder), `is_default`.
 
 - A user's space is made the first time it is used, from the default user template. The built-in default is empty.
-- `POST /muninn/v1/spaces/me/apply-template` adds a template's missing items to an existing space; it never overwrites.
+- A template has versions. A later version is a list of steps that bring an existing space up from the version before. When and how a space is brought up, and what happens when that fails, is `80-migrations.md` section 7: a space is migrated when it is next opened, and before a further version becomes active the server brings up every space that is still behind.
 - Panel routes: `GET`, `POST`, `PATCH`, `DELETE /muninn/v1/admin/templates[/{id}]`.
 
 How the portal shows a space built from a template (the "safe") is in `70-draupnir.md`. Its sections are the table `muninn_view` (rqlite), defined there in section 6.2, with the routes `GET /muninn/v1/views` (a signed-in user: the enabled sections visible to them) and `GET`, `POST`, `PATCH`, `DELETE /muninn/v1/admin/views[/{id}]` (`muninn.spaces.read`, `muninn.config.write`). A section that names a table or a column the default template does not have is refused.
@@ -329,13 +329,13 @@ Key scopes: `muninn.user`, `muninn.shared.read`, `muninn.shared.write`. A user's
 
 ## 15. Data outside the spaces
 
-- **rqlite:** `muninn_shared_space`, `muninn_template`, `muninn_view`, `muninn_access_request` (`id`, `user`, `member`, `reason`, `state`, `asked_at`, `answered_at`, `until`).
+- **rqlite:** `muninn_shared_space`, `muninn_template`, `muninn_template_version`, `muninn_view`, `muninn_access_request` (`id`, `user`, `member`, `reason`, `state`, `asked_at`, `answered_at`, `until`).
 - **Cache:** `muninn:head:<space>` (the newest commit), `muninn:commit:<space>` (the lock of section 6.2), `muninn:grant:<user>:<member>` (a consent, with its life), `muninn:size:<space>` (bytes and files, rebuilt from the state when missing), `muninn:embed:queue` positions.
 - **ClickHouse:** none. Muninn does not use the trace store.
 
 ## 16. The queue
 
-Published (ids and numbers only, never a path, a name or a text): `odin.muninn.settings.declared`; `odin.muninn.space.created`, `.deleted`; `odin.muninn.space.changed` (the space and the commit number; this wakes the index service and any listener of `changes`); `odin.muninn.content.opened`; `odin.muninn.access.requested`, `.answered`; `odin.muninn.alert.raised`, `.cleared` (keys: `muninn.embed.behind`, `muninn.embed.changed`, `muninn.index.behind`, `muninn.space.full`).
+Published (ids and numbers only, never a path, a name or a text): `odin.muninn.settings.declared`; `odin.muninn.space.created`, `.deleted`; `odin.muninn.space.changed` (the space and the commit number; this wakes the index service and any listener of `changes`); `odin.muninn.content.opened`; `odin.muninn.access.requested`, `.answered`; `odin.muninn.alert.raised`, `.cleared` (keys: `muninn.embed.behind`, `muninn.embed.changed`, `muninn.index.behind`, `muninn.space.full`, `muninn.template.failed`).
 
 Listened to: `odin.odin.setting.changed`; `odin.heimdall.user.deleted` (the space goes); `odin.heimdall.group.deleted` (the group leaves the lists of shared spaces).
 
@@ -404,7 +404,7 @@ All in the repository `muninn`.
 | M.12 | The embedding calls | 11 | with the name unset everything else works; a refused call delays and does not fail a write; the tag is sent |
 | M.13 | Search | 10 | words, meaning and hybrid each find prepared cases; a deleted file is not found after the index catches up; the answer names its commit |
 | M.14 | The memory verbs | 12 | a remembered item is a note at its path; forget leaves no version; `author` cannot be set by the caller |
-| M.15 | Templates | 13 | a new space starts with the default template; applying one never overwrites |
+| M.15 | Templates | 13 | a new space starts with the newest active version of the default template; later versions are tasks X.7 to X.10 of `80-migrations.md` |
 | M.16 | Shared spaces | 5.3, 14 | reading and writing follow the groups and the roles |
 | M.17 | The failure table | 18 | each row is reproduced in a test |
 

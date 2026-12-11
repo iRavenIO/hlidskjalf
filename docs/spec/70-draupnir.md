@@ -230,6 +230,7 @@ Stop and ask the owner if a page needs a route no product offers, or if a sectio
 | Heimdall is down | no sign-in; the page says so and offers to try again |
 | Muninn is down | the safe shows the error state; account pages work |
 | Huginn is down | "My usage" shows the error state |
+| The user's space could not be brought to the template's present version (`80-migrations.md` section 7.4) | sections that need the new version show "not available yet"; the others work |
 | A section's definition no longer fits the user's table | the section shows what fits and a line that some fields are not available; nothing is written to a column that is missing |
 | The installation is not installed | every page shows "This installation is being set up" |
 

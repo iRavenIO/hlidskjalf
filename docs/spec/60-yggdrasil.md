@@ -156,7 +156,7 @@ Every component:
 
 - **Sidebar**, grouped by product: Home; Access (Heimdall); Models (Huginn); Traces and Quality (Saga); Data (Muninn); Platform (Odin). A product that is down shows a banner on its pages (section 8).
 - **Top bar**: the installation's logo and name, the command menu, the bell of open alerts, the theme, the member's menu (my account in the portal, sign out).
-- **Banners** under the top bar for states of the whole installation: an open critical alert, counters being rebuilt (`huginn.meter.rebuilding`), an unset evaluation key.
+- **Banners** under the top bar for states of the whole installation: an upgrade in progress with its finishing work (`80-migrations.md` section 3), an open critical alert, counters being rebuilt (`huginn.meter.rebuilding`), an unset evaluation key.
 
 ## 7. The pages
 
@@ -234,7 +234,7 @@ Paths are under `/console`. "Reads" names the permission that shows the page.
 | Spaces | `/spaces` | `muninn.spaces.read` | users' spaces by size and last change; numbers only |
 | One user's space | `/spaces/{user}` | `muninn.content.read`, under the installation's access mode | a file browser, read only; a banner says that this opening is recorded and the user will see it; in the mode `consent` a form to ask, and the state of the request |
 | Shared spaces | `/shared`, `/shared/{id}` | `muninn.shared.read` | a file browser with editing: notes in the editor with a preview, tables as a grid with a query box, collections with a test query; who reads and writes |
-| Templates | `/templates` | `muninn.spaces.read` | what a new space starts with |
+| Templates | `/templates`, `/templates/{id}` | `muninn.spaces.read` | what a new space starts with; the versions of a template and their steps; how many spaces reached the active version; the progress of a waiting version; spaces whose migration failed; "bring everyone up to date" (`80-migrations.md` section 7) |
 | Safe | `/safe-design` | `muninn.spaces.read` | the sections users see in the portal, with a preview (`70-draupnir.md` section 6.4) |
 | Settings | `/data-settings` | `odin.settings.read` | the access mode, the embedding name and key, limits |
 
